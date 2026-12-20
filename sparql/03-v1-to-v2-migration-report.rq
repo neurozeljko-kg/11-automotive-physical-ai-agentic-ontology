@@ -1,0 +1,39 @@
+PREFIX evo: <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#>
+
+SELECT
+    ?notice
+    ?srcTag ?tgtTag
+    ?sunsetDate
+    ?breaking
+    ?status
+    ?ruleType
+    ?changeTicketID
+    ?deprecatedSourceIRI
+    ?replacedByIRI
+    ?skosConcept
+    ?rationale
+    ?sparqlHint
+WHERE {
+    ?notice a evo:DeprecationNotice ;
+            evo:sourceVersion ?src ;
+            evo:targetVersion ?tgt ;
+            evo:sunsetDate ?sunsetDate ;
+            evo:isBreakingChange ?breaking ;
+            evo:hasCompatibilityStatus ?status ;
+            evo:governedByMigrationRule ?rule .
+
+    ?src evo:versionTag ?srcTag .
+    ?tgt evo:versionTag ?tgtTag .
+
+    ?rule a ?ruleType ;
+          evo:changeTicketID ?changeTicketID ;
+          evo:deprecatedSourceIRI ?deprecatedSourceIRI ;
+          evo:replacedByIRI ?replacedByIRI ;
+          evo:migrationRationale ?rationale .
+
+    FILTER (?ruleType IN (evo:ExactRenameRule, evo:ClassSplitRule, evo:ClassMergeRule))
+
+    OPTIONAL { ?rule evo:sparqlTransformHint ?sparqlHint . }
+    OPTIONAL { ?rule evo:relatesToSKOSConcept ?skosConcept . }
+}
+ORDER BY DESC(?breaking) ASC(?sunsetDate)

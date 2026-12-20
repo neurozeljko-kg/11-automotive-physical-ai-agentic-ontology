@@ -1,0 +1,36 @@
+PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+PREFIX ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+
+SELECT DISTINCT
+    ?incident
+    ?vssPath
+    ?defect
+    ?rootBatch
+    ?part
+    ?vehicle
+    ?vin
+    ?plant
+    ?line
+    ?downtimeEurPerMin
+    ?recallEurPerVin
+    ?cveId
+WHERE {
+    ?incident a auto:PhysicalAIIncidentSituation ;
+              auto:vssSignalPath ?vssPath ;
+              auto:triggersDefectAlert ?defect .
+
+    ?rootBatch auto:hasBatchDefect ?defect .
+    ?part auto:producedFromBatch/auto:upstreamBatch* ?rootBatch .
+    ?vehicle ctx:hasPart ?part ;
+             auto:vinCode ?vin ;
+             auto:manufacturedAtPlant ?plant .
+    ?plant auto:hasProductionLine ?line .
+    ?line auto:lineDowntimeCostEurPerMin ?downtimeEurPerMin .
+    ?defect auto:estimatedRecallCostEurPerVin ?recallEurPerVin .
+
+    OPTIONAL {
+        ?rootBatch auto:hasBatchCVE ?cve .
+        ?cve auto:cveId ?cveId .
+    }
+}
+ORDER BY ?plant ?vin ?part

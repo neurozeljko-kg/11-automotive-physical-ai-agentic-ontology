@@ -1,0 +1,44 @@
+PREFIX auto:    <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+PREFIX ctx:     <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT DISTINCT
+    ?ota
+    ?vin
+    ?sw
+    ?rxswinCode
+    ?asil
+    ?changesTypeApproval
+    ?decision
+    ?replacedByDecision
+    ?cveId
+    ?cvss
+    ?bomType
+    ?sapBomRev
+    ?validFrom
+    ?validTo
+WHERE {
+    ?ota a auto:OTAUpdateDeployment ;
+         auto:targetsVehicle ?veh ;
+         auto:targetsSoftware ?sw ;
+         auto:changesTypeApproval ?changesTypeApproval ;
+         auto:hasComplianceDecision ?decision .
+    ?veh auto:vinCode ?vin ;
+         auto:hasBOMConfiguration ?bom .
+    ?bom a ?bomType ;
+         auto:sapBomRevision ?sapBomRev ;
+         ctx:hasValidTime ?vt .
+    ?vt ctx:validFrom ?validFrom .
+    FILTER (?bomType IN (auto:AsDesignedBOM, auto:AsBuiltBOM, auto:AsMaintainedBOM, auto:AsOperatedBOM))
+
+    OPTIONAL { ?vt ctx:validTo ?validTo . }
+    OPTIONAL { ?sw auto:hasRXSWIN/auto:rxswinCode ?rxswinCode . }
+    OPTIONAL { ?sw auto:hasASILLevel ?asil . }
+    OPTIONAL {
+        ?sw auto:hasSoftwareCVE ?cve .
+        ?cve auto:cveId ?cveId ;
+             auto:cvssScore ?cvss .
+    }
+    OPTIONAL { ?decision dcterms:isReplacedBy ?replacedByDecision . }
+}
+ORDER BY ?validFrom ?bomType

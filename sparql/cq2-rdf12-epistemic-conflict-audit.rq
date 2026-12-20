@@ -1,0 +1,27 @@
+PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+
+SELECT DISTINCT
+    ?strongClaim
+    ?strongTier
+    ?strongConf
+    ?strongStatus
+    ?weakClaim
+    ?weakTier
+    ?weakConf
+    ?weakStatus
+    ?taintedSource
+    ?rdf12Ref
+WHERE {
+    ?strongClaim agt:rebutsClaim ?weakClaim ;
+                 agt:hasEpistemicTier ?strongTier ;
+                 agt:confidenceScore ?strongConf ;
+                 agt:hasArgumentationStatus ?strongStatus .
+
+    ?weakClaim agt:hasEpistemicTier ?weakTier ;
+               agt:confidenceScore ?weakConf ;
+               agt:hasArgumentationStatus ?weakStatus .
+
+    OPTIONAL { ?weakClaim agt:derivedFromTaintedSource ?taintedSource . }
+    OPTIONAL { ?weakClaim agt:rdf12TripleTermRef ?rdf12Ref . }
+}
+ORDER BY ?strongClaim ?weakClaim

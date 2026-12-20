@@ -1,0 +1,31 @@
+PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+
+SELECT
+    ?passport
+    ?passportId
+    ?pcf
+    ?coPct
+    ?liPct
+    ?niPct
+    ?soh
+    ?decision
+    ?hasEvidence
+    ?readiness2031
+WHERE {
+    ?passport a auto:BatteryPassport ;
+              auto:batteryPassportId ?passportId ;
+              auto:pcfKgCO2ePerKWh ?pcf ;
+              auto:recycledCobaltPct ?coPct ;
+              auto:recycledLithiumPct ?liPct ;
+              auto:recycledNickelPct ?niPct ;
+              auto:stateOfHealthPct ?soh ;
+              auto:hasComplianceDecision ?decision .
+
+    BIND (EXISTS { ?passport auto:supportedByEvidence ?ev . } AS ?hasEvidence)
+    BIND (
+        IF(?coPct >= 16.0 && ?liPct >= 6.0 && ?niPct >= 6.0 && ?pcf <= 75.0 && ?hasEvidence,
+           "PASS",
+           "REVIEW") AS ?readiness2031
+    )
+}
+ORDER BY ?passportId

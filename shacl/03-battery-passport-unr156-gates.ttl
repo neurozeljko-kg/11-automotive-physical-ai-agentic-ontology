@@ -1,0 +1,171 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# EU Battery Passport (Reg. EU 2023/1542) disclosure gates effective Feb 18, 2027.
+# Mandatory minimum recycled-content shares (Co 16%, Li 6%, Ni 6%) apply from 2031
+# and are reported as sh:Warning advisories for forward readiness.
+
+auto:BatteryPassportShape
+    a sh:NodeShape ;
+    sh:targetClass auto:BatteryPassport ;
+    sh:property [
+        sh:path auto:batteryPassportId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^urn:cx:bp:[A-Z]{2}:[A-Z0-9]+:[0-9]{4}:[0-9]{6}$" ;
+    ] ;
+    sh:property [
+        sh:path auto:pcfKgCO2ePerKWh ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0.0 ;
+    ] ;
+    sh:property [
+        sh:path auto:recycledCobaltPct ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 100.0 ;
+    ] ;
+    sh:property [
+        sh:path auto:recycledLithiumPct ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 100.0 ;
+    ] ;
+    sh:property [
+        sh:path auto:recycledNickelPct ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 100.0 ;
+    ] ;
+    sh:property [
+        sh:path auto:stateOfHealthPct ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 100.0 ;
+    ] ;
+    sh:property [
+        sh:path auto:hasComplianceDecision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class auto:ComplianceGateDecision ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "BatteryPassport marked AllowRelease without verification evidence ({$value})." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this ($this AS ?value)
+            WHERE {
+                $this auto:hasComplianceDecision auto:AllowRelease .
+                FILTER NOT EXISTS { $this auto:supportedByEvidence ?ev . }
+            }
+        """ ;
+    ] .
+
+auto:BatteryPassport2031ReadinessWarningShape
+    a sh:NodeShape ;
+    sh:targetClass auto:BatteryPassport ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Below 2031 EU 2023/1542 recycled-content target (Co>=16, Li>=6, Ni>=6) or OEM PCF ceiling 75 kg CO2e/kWh ({$value})." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?pcf AS ?value)
+            WHERE {
+                $this auto:recycledCobaltPct ?co ;
+                      auto:recycledLithiumPct ?li ;
+                      auto:recycledNickelPct ?ni ;
+                      auto:pcfKgCO2ePerKWh ?pcf .
+                FILTER (?co < 16.0 || ?li < 6.0 || ?ni < 6.0 || ?pcf > 75.0)
+            }
+        """ ;
+    ] .
+
+auto:OTAUpdateDeploymentShape
+    a sh:NodeShape ;
+    sh:targetClass auto:OTAUpdateDeployment ;
+    sh:property [
+        sh:path auto:targetsVehicle ;
+        sh:minCount 1 ;
+        sh:class auto:Vehicle ;
+    ] ;
+    sh:property [
+        sh:path auto:targetsSoftware ;
+        sh:minCount 1 ;
+        sh:class auto:SoftwarePackage ;
+    ] ;
+    sh:property [
+        sh:path auto:changesTypeApproval ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path auto:hasComplianceDecision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class auto:ComplianceGateDecision ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "UN R156: type-approval-changing OTA update cannot be AllowRelease ({$value})." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?dec AS ?value)
+            WHERE {
+                $this auto:changesTypeApproval true ;
+                      auto:hasComplianceDecision ?dec .
+                FILTER (?dec = auto:AllowRelease)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "ASIL_D OTA update lacks ISO 26262, SOTIF, or UN R155 CSMS evidence ({$value})." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?sw AS ?value)
+            WHERE {
+                $this auto:targetsSoftware ?sw .
+                ?sw auto:hasASILLevel auto:ASIL_D .
+                FILTER (
+                    NOT EXISTS { $this auto:supportedByEvidence/a auto:ISO26262SafetyCase . } ||
+                    NOT EXISTS { $this auto:supportedByEvidence/a auto:SOTIFValidationReport . } ||
+                    NOT EXISTS { $this auto:supportedByEvidence/a auto:UNR155CSMSAssessment . }
+                )
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "OTA package carries high-severity CVE (CVSS >= 7.0) and cannot be AllowRelease ({$value})." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?cveId AS ?value)
+            WHERE {
+                $this auto:targetsSoftware ?sw ;
+                      auto:hasComplianceDecision auto:AllowRelease .
+                ?sw auto:hasSoftwareCVE ?cve .
+                ?cve auto:cveId ?cveId ;
+                     auto:cvssScore ?score .
+                FILTER (?score >= 7.0)
+            }
+        """ ;
+    ] .

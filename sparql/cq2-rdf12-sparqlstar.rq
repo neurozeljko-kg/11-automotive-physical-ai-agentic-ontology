@@ -1,0 +1,14 @@
+PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+
+SELECT ?s ?p ?o ?source ?tier ?conf ?status ?recordedAt ?supersededAt
+WHERE {
+    << ?s ?p ?o >>
+        agt:claimAssertedBy ?source ;
+        agt:hasEpistemicTier ?tier ;
+        agt:confidenceScore ?conf ;
+        agt:hasArgumentationStatus ?status .
+    OPTIONAL { << ?s ?p ?o >> ctx:recordedAt ?recordedAt . }
+    OPTIONAL { << ?s ?p ?o >> ctx:supersededAt ?supersededAt . }
+}
+ORDER BY ?s ?p DESC(?conf)

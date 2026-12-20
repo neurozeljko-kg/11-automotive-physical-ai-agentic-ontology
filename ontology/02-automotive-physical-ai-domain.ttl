@@ -1,0 +1,873 @@
+@prefix : <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-28/> .
+@prefix cx: <https://w3id.org/catenax/ontology/core#> .
+@prefix oc: <http://neurozeljko.org/ontologies/ontoclean#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/core/Core/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix vss: <https://covesa.global/vss#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-28/> .
+
+<http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain> rdf:type owl:Ontology ;
+                                                                                 owl:versionIRI <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain/1.0.0> ;
+                                                                                 owl:imports <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context/1.0.0> ;
+                                                                                 rdfs:comment "Domain module importing upper-bfo-iof-context. Implements 4D temporalized mereology (PartInstallationSituation), prescriptive/descriptive bitemporal BOM, Physical AI Shadow Mode/OpenODD/SOTIF, EU Battery Passport (Reg. EU 2023/1542), UN R155/R156, ISO 26262/21434, Catena-X AAS, and QUDT dimensional typing."@en ;
+                                                                                 rdfs:label "Automotive Physical AI, SDV & Catena-X Domain Ontology"@en .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#affectedByBatch
+auto:affectedByBatch rdf:type owl:ObjectProperty ;
+                     rdfs:domain iof:MaterialArtifact ;
+                     rdfs:range auto:ComponentBatch ;
+                     owl:propertyChainAxiom ( auto:hasSubComponent
+                                              auto:derivedFromBatch
+                                            ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#derivedFromBatch
+auto:derivedFromBatch rdf:type owl:ObjectProperty ;
+                      rdfs:subPropertyOf auto:affectedByBatch ;
+                      rdfs:domain iof:MaterialArtifact ;
+                      rdfs:range auto:ComponentBatch ;
+                      owl:propertyChainAxiom ( auto:producedFromBatch
+                                               auto:upstreamBatch
+                                             ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#exposedToCVE
+auto:exposedToCVE rdf:type owl:ObjectProperty ;
+                  rdfs:domain iof:MaterialArtifact ;
+                  rdfs:range auto:CyberVulnerabilityCVE ;
+                  owl:propertyChainAxiom ( auto:affectedByBatch
+                                           auto:hasBatchCVE
+                                         ) ,
+                                         ( auto:runsSoftware
+                                           auto:hasSoftwareCVE
+                                         ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#exposedToDefect
+auto:exposedToDefect rdf:type owl:ObjectProperty ;
+                     rdfs:domain iof:MaterialArtifact ;
+                     rdfs:range auto:QualityDefectAlert ;
+                     owl:propertyChainAxiom ( auto:affectedByBatch
+                                              auto:hasBatchDefect
+                                            ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasASILLevel
+auto:hasASILLevel rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:range auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasAssetTwin
+auto:hasAssetTwin rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain iof:MaterialArtifact ;
+                  rdfs:range auto:CatenaXAssetTwin .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasBOMConfiguration
+auto:hasBOMConfiguration rdf:type owl:ObjectProperty ;
+                         rdfs:domain auto:Vehicle ;
+                         rdfs:range auto:BOMConfiguration .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasBatchCVE
+auto:hasBatchCVE rdf:type owl:ObjectProperty ;
+                 rdfs:domain auto:ComponentBatch ;
+                 rdfs:range auto:CyberVulnerabilityCVE .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasBatchDefect
+auto:hasBatchDefect rdf:type owl:ObjectProperty ;
+                    rdfs:domain auto:ComponentBatch ;
+                    rdfs:range auto:QualityDefectAlert .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasBatteryPassport
+auto:hasBatteryPassport rdf:type owl:ObjectProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain auto:TractionBatteryPack ;
+                        rdfs:range auto:BatteryPassport .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasComplianceDecision
+auto:hasComplianceDecision rdf:type owl:ObjectProperty ;
+                           rdfs:range auto:ComplianceGateDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasDeploymentMode
+auto:hasDeploymentMode rdf:type owl:ObjectProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain auto:Vehicle ;
+                       rdfs:range auto:FleetDeploymentMode .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasHostVehicle
+auto:hasHostVehicle rdf:type owl:ObjectProperty ;
+                    rdfs:subPropertyOf ctx:hasContextSetting ;
+                    rdf:type owl:FunctionalProperty ;
+                    rdfs:domain auto:PartInstallationSituation ;
+                    rdfs:range auto:Vehicle .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasInstalledPart
+auto:hasInstalledPart rdf:type owl:ObjectProperty ;
+                      rdfs:subPropertyOf ctx:hasContextSetting ;
+                      rdf:type owl:FunctionalProperty ;
+                      rdfs:domain auto:PartInstallationSituation ;
+                      rdfs:range iof:MaterialArtifact .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasProductionLine
+auto:hasProductionLine rdf:type owl:ObjectProperty ;
+                       rdfs:domain auto:ProductionPlant ;
+                       rdfs:range auto:ProductionLine .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasQuantityKind
+auto:hasQuantityKind rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain qudt:QuantityValue ;
+                     rdfs:range qudt:QuantityKind .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasQuantityValue
+auto:hasQuantityValue rdf:type owl:ObjectProperty ;
+                      rdfs:range qudt:QuantityValue .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasRXSWIN
+auto:hasRXSWIN rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain auto:SoftwarePackage ;
+               rdfs:range auto:RXSWINRecord .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasSoftwareCVE
+auto:hasSoftwareCVE rdf:type owl:ObjectProperty ;
+                    rdfs:domain auto:SoftwarePackage ;
+                    rdfs:range auto:CyberVulnerabilityCVE .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasSubComponent
+auto:hasSubComponent rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf ctx:hasPart ;
+                     owl:inverseOf auto:isSubComponentOf ;
+                     rdf:type owl:TransitiveProperty ;
+                     rdfs:domain iof:MaterialArtifact ;
+                     rdfs:range iof:MaterialArtifact .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasSubmodel
+auto:hasSubmodel rdf:type owl:ObjectProperty ;
+                 rdfs:domain cx:AssetAdministrationShell ;
+                 rdfs:range auto:AASSubmodel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#hasUnit
+auto:hasUnit rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain qudt:QuantityValue ;
+             rdfs:range qudt:Unit .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#involvesVehicle
+auto:involvesVehicle rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf ctx:hasContextSetting ;
+                     rdf:type owl:FunctionalProperty ;
+                     rdfs:domain auto:PhysicalAIIncidentSituation ;
+                     rdfs:range auto:Vehicle .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#isSubComponentOf
+auto:isSubComponentOf rdf:type owl:ObjectProperty ;
+                      rdfs:subPropertyOf ctx:isPartOf ;
+                      rdfs:domain iof:MaterialArtifact ;
+                      rdfs:range iof:MaterialArtifact .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#manufacturedAtPlant
+auto:manufacturedAtPlant rdf:type owl:ObjectProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain auto:Vehicle ;
+                         rdfs:range auto:ProductionPlant .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#operatedByOEM
+auto:operatedByOEM rdf:type owl:ObjectProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain auto:ProductionPlant ;
+                   rdfs:range auto:OEMOrganization .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#operatesInODD
+auto:operatesInODD rdf:type owl:ObjectProperty ;
+                   rdfs:subPropertyOf ctx:satisfiesDescription ;
+                   rdfs:domain auto:PhysicalAIIncidentSituation ;
+                   rdfs:range auto:OpenODDEnvelope .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#producedFromBatch
+auto:producedFromBatch rdf:type owl:ObjectProperty ;
+                       rdfs:subPropertyOf auto:derivedFromBatch ;
+                       rdf:type owl:FunctionalProperty ;
+                       rdfs:domain iof:MaterialArtifact ;
+                       rdfs:range auto:ComponentBatch .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#runsSoftware
+auto:runsSoftware rdf:type owl:ObjectProperty ;
+                  rdfs:domain iof:MaterialArtifact ;
+                  rdfs:range auto:SoftwarePackage ;
+                  owl:propertyChainAxiom ( auto:hasSubComponent
+                                           auto:runsSoftware
+                                         ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#suppliedBy
+auto:suppliedBy rdf:type owl:ObjectProperty ;
+                rdfs:domain auto:ComponentBatch ;
+                rdfs:range auto:SupplierOrganization .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#supportedByEvidence
+auto:supportedByEvidence rdf:type owl:ObjectProperty ;
+                         rdfs:range auto:VerificationEvidence .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#targetsSoftware
+auto:targetsSoftware rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain auto:OTAUpdateDeployment ;
+                     rdfs:range auto:SoftwarePackage .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#targetsVehicle
+auto:targetsVehicle rdf:type owl:ObjectProperty ;
+                    rdfs:domain auto:OTAUpdateDeployment ;
+                    rdfs:range auto:Vehicle .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#triggersDefectAlert
+auto:triggersDefectAlert rdf:type owl:ObjectProperty ;
+                         rdfs:domain auto:PhysicalAIIncidentSituation ;
+                         rdfs:range auto:QualityDefectAlert .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#upstreamBatch
+auto:upstreamBatch rdf:type owl:ObjectProperty ,
+                            owl:TransitiveProperty ;
+                   rdfs:domain auto:ComponentBatch ;
+                   rdfs:range auto:ComponentBatch .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#aasGlobalAssetId
+auto:aasGlobalAssetId rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain cx:AssetAdministrationShell ;
+                      rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#batchCode
+auto:batchCode rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain auto:ComponentBatch ;
+               rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#batteryPassportId
+auto:batteryPassportId rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain auto:BatteryPassport ;
+                       rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#bpnCode
+auto:bpnCode rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain iof:Organization ;
+             rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#changesTypeApproval
+auto:changesTypeApproval rdf:type owl:DatatypeProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain auto:OTAUpdateDeployment ;
+                         rdfs:range xsd:boolean .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#cveId
+auto:cveId rdf:type owl:DatatypeProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain auto:CyberVulnerabilityCVE ;
+           rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#cvssScore
+auto:cvssScore rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain auto:CyberVulnerabilityCVE ;
+               rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#estimatedRecallCostEurPerVin
+auto:estimatedRecallCostEurPerVin rdf:type owl:DatatypeProperty ,
+                                           owl:FunctionalProperty ;
+                                  rdfs:domain auto:QualityDefectAlert ;
+                                  rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#lineDowntimeCostEurPerMin
+auto:lineDowntimeCostEurPerMin rdf:type owl:DatatypeProperty ,
+                                        owl:FunctionalProperty ;
+                               rdfs:domain auto:ProductionLine ;
+                               rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#numericValue
+auto:numericValue rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain qudt:QuantityValue ;
+                  rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#partNumber
+auto:partNumber rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain iof:MaterialArtifact ;
+                rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#pcfKgCO2ePerKWh
+auto:pcfKgCO2ePerKWh rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain auto:BatteryPassport ;
+                     rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#recycledCobaltPct
+auto:recycledCobaltPct rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain auto:BatteryPassport ;
+                       rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#recycledLithiumPct
+auto:recycledLithiumPct rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain auto:BatteryPassport ;
+                        rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#recycledNickelPct
+auto:recycledNickelPct rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain auto:BatteryPassport ;
+                       rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#rxswinCode
+auto:rxswinCode rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain auto:RXSWINRecord ;
+                rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#sapBomRevision
+auto:sapBomRevision rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain auto:BOMConfiguration ;
+                    rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#serialNumber
+auto:serialNumber rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain iof:MaterialArtifact ;
+                  rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#stateOfHealthPct
+auto:stateOfHealthPct rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain auto:BatteryPassport ;
+                      rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#submodelSemanticId
+auto:submodelSemanticId rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain auto:AASSubmodel ;
+                        rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#vinCode
+auto:vinCode rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain auto:Vehicle ;
+             rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#vssSignalPath
+auto:vssSignalPath rdf:type owl:DatatypeProperty ;
+                   rdfs:domain auto:PhysicalAIIncidentSituation ;
+                   rdfs:range xsd:string .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AASSubmodel
+auto:AASSubmodel rdf:type owl:Class ;
+                 rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASILLevel
+auto:ASILLevel rdf:type owl:Class ;
+               rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AsBuiltBOM
+auto:AsBuiltBOM rdf:type owl:Class ;
+                rdfs:subClassOf auto:BOMConfiguration ;
+                owl:disjointWith auto:AsDesignedBOM ,
+                                 auto:AsMaintainedBOM ,
+                                 auto:AsOperatedBOM .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AsDesignedBOM
+auto:AsDesignedBOM rdf:type owl:Class ;
+                   rdfs:subClassOf auto:BOMConfiguration ,
+                                   iof:DesignSpecification ;
+                   owl:disjointWith auto:AsMaintainedBOM ,
+                                    auto:AsOperatedBOM .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AsMaintainedBOM
+auto:AsMaintainedBOM rdf:type owl:Class ;
+                     rdfs:subClassOf auto:BOMConfiguration ;
+                     owl:disjointWith auto:AsOperatedBOM .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AsOperatedBOM
+auto:AsOperatedBOM rdf:type owl:Class ;
+                   rdfs:subClassOf auto:BOMConfiguration .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AssemblySlotSchema
+auto:AssemblySlotSchema rdf:type owl:Class ;
+                        rdfs:subClassOf ctx:SemanticContextDescription .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BOMConfiguration
+auto:BOMConfiguration rdf:type owl:Class ;
+                      rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BatteryCellModule
+auto:BatteryCellModule rdf:type owl:Class ;
+                       rdfs:subClassOf iof:Assembly .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BatteryElectricVehicle
+auto:BatteryElectricVehicle rdf:type owl:Class ;
+                            rdfs:subClassOf auto:Vehicle .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BatteryPassport
+auto:BatteryPassport rdf:type owl:Class ;
+                     rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#CatenaXAssetTwin
+auto:CatenaXAssetTwin rdf:type owl:Class ;
+                      rdfs:subClassOf cx:AssetAdministrationShell .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ComplianceGateDecision
+auto:ComplianceGateDecision rdf:type owl:Class ;
+                            rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ComponentBatch
+auto:ComponentBatch rdf:type owl:Class ;
+                    rdfs:subClassOf bfo:BFO_0000040 ;
+                    rdfs:comment "Aligned to BFO 2020 object aggregate (BFO_0000027)." .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#CyberVulnerabilityCVE
+auto:CyberVulnerabilityCVE rdf:type owl:Class ;
+                           rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#DataSpaceParticipantRole
+auto:DataSpaceParticipantRole rdf:type owl:Class ;
+                              rdfs:subClassOf bfo:BFO_0000023 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ElectronicControlUnit
+auto:ElectronicControlUnit rdf:type owl:Class ;
+                           rdfs:subClassOf iof:EngineeredSystem .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#FleetDeploymentMode
+auto:FleetDeploymentMode rdf:type owl:Class ;
+                         rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ISO26262SafetyCase
+auto:ISO26262SafetyCase rdf:type owl:Class ;
+                        rdfs:subClassOf auto:VerificationEvidence .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#OEMOrganization
+auto:OEMOrganization rdf:type owl:Class ;
+                     rdfs:subClassOf iof:Organization .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#OTAUpdateDeployment
+auto:OTAUpdateDeployment rdf:type owl:Class ;
+                         rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#OpenODDEnvelope
+auto:OpenODDEnvelope rdf:type owl:Class ;
+                     rdfs:subClassOf ctx:SemanticContextDescription .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#PartInstallationSituation
+auto:PartInstallationSituation rdf:type owl:Class ;
+                               rdfs:subClassOf ctx:SemanticContextSituation ;
+                               owl:disjointWith auto:PhysicalAIIncidentSituation .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#PhysicalAIIncidentSituation
+auto:PhysicalAIIncidentSituation rdf:type owl:Class ;
+                                 rdfs:subClassOf ctx:SemanticContextSituation .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#PowerInverter
+auto:PowerInverter rdf:type owl:Class ;
+                   rdfs:subClassOf iof:Assembly .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ProductionLine
+auto:ProductionLine rdf:type owl:Class ;
+                    rdfs:subClassOf iof:EngineeredSystem .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ProductionPlant
+auto:ProductionPlant rdf:type owl:Class ;
+                     rdfs:subClassOf bfo:BFO_0000029 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#QualityDefectAlert
+auto:QualityDefectAlert rdf:type owl:Class ;
+                        rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#RXSWINRecord
+auto:RXSWINRecord rdf:type owl:Class ;
+                  rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#RecallCandidateVehicle
+auto:RecallCandidateVehicle rdf:type owl:Class ;
+                            rdfs:subClassOf auto:Vehicle .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#RegulatoryAuthority
+auto:RegulatoryAuthority rdf:type owl:Class ;
+                         rdfs:subClassOf iof:Organization .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#SOTIFValidationReport
+auto:SOTIFValidationReport rdf:type owl:Class ;
+                           rdfs:subClassOf auto:VerificationEvidence .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#SemiconductorComponent
+auto:SemiconductorComponent rdf:type owl:Class ;
+                            rdfs:subClassOf iof:MaterialArtifact .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#SensorSuite
+auto:SensorSuite rdf:type owl:Class ;
+                 rdfs:subClassOf iof:EngineeredSystem .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ShadowModeEvaluation
+auto:ShadowModeEvaluation rdf:type owl:Class ;
+                          rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#SoftwarePackage
+auto:SoftwarePackage rdf:type owl:Class ;
+                     rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#SupplierOrganization
+auto:SupplierOrganization rdf:type owl:Class ;
+                          rdfs:subClassOf iof:Organization .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Tier1SupplierRole
+auto:Tier1SupplierRole rdf:type owl:Class ;
+                       rdfs:subClassOf iof:SupplierRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Tier2SupplierRole
+auto:Tier2SupplierRole rdf:type owl:Class ;
+                       rdfs:subClassOf iof:SupplierRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Tier3SupplierRole
+auto:Tier3SupplierRole rdf:type owl:Class ;
+                       rdfs:subClassOf iof:SupplierRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#TractionBatteryPack
+auto:TractionBatteryPack rdf:type owl:Class ;
+                         rdfs:subClassOf iof:Assembly .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#UNR155CSMSAssessment
+auto:UNR155CSMSAssessment rdf:type owl:Class ;
+                          rdfs:subClassOf auto:VerificationEvidence .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Vehicle
+auto:Vehicle rdf:type owl:Class ;
+             rdfs:subClassOf iof:EngineeredSystem .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#VerificationEvidence
+auto:VerificationEvidence rdf:type owl:Class ;
+                          rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://qudt.org/schema/qudt/QuantityKind
+qudt:QuantityKind rdf:type owl:Class ;
+                  rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://qudt.org/schema/qudt/QuantityValue
+qudt:QuantityValue rdf:type owl:Class ;
+                   rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://qudt.org/schema/qudt/Unit
+qudt:Unit rdf:type owl:Class ;
+          rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  https://w3id.org/catenax/ontology/core#AssetAdministrationShell
+cx:AssetAdministrationShell rdf:type owl:Class ;
+                            rdfs:subClassOf iof:InformationContentEntity .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASIL_A
+auto:ASIL_A rdf:type owl:NamedIndividual ,
+                     auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASIL_B
+auto:ASIL_B rdf:type owl:NamedIndividual ,
+                     auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASIL_C
+auto:ASIL_C rdf:type owl:NamedIndividual ,
+                     auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASIL_D
+auto:ASIL_D rdf:type owl:NamedIndividual ,
+                     auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASIL_QM
+auto:ASIL_QM rdf:type owl:NamedIndividual ,
+                      auto:ASILLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#AllowRelease
+auto:AllowRelease rdf:type owl:NamedIndividual ,
+                           auto:ComplianceGateDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BlockOTA_ReHomologationRequired
+auto:BlockOTA_ReHomologationRequired rdf:type owl:NamedIndividual ,
+                                              auto:ComplianceGateDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#CarbonFootprintIntensity
+auto:CarbonFootprintIntensity rdf:type owl:NamedIndividual ,
+                                       qudt:QuantityKind .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#DEG_CELSIUS
+auto:DEG_CELSIUS rdf:type owl:NamedIndividual ,
+                          qudt:Unit .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#HoldHomologation
+auto:HoldHomologation rdf:type owl:NamedIndividual ,
+                               auto:ComplianceGateDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#KG_CO2E_PER_KWH
+auto:KG_CO2E_PER_KWH rdf:type owl:NamedIndividual ,
+                              qudt:Unit .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#KM_PER_HR
+auto:KM_PER_HR rdf:type owl:NamedIndividual ,
+                        qudt:Unit .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#M_PER_SEC
+auto:M_PER_SEC rdf:type owl:NamedIndividual ,
+                        qudt:Unit .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ProductionFleet
+auto:ProductionFleet rdf:type owl:NamedIndividual ,
+                              auto:FleetDeploymentMode .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#RecallRequired
+auto:RecallRequired rdf:type owl:NamedIndividual ,
+                             auto:ComplianceGateDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ShadowMode
+auto:ShadowMode rdf:type owl:NamedIndividual ,
+                         auto:FleetDeploymentMode .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Temperature
+auto:Temperature rdf:type owl:NamedIndividual ,
+                          qudt:QuantityKind .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ValidationHIL
+auto:ValidationHIL rdf:type owl:NamedIndividual ,
+                            auto:FleetDeploymentMode .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#Velocity
+auto:Velocity rdf:type owl:NamedIndividual ,
+                       qudt:QuantityKind .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( auto:BatteryCellModule
+                auto:ElectronicControlUnit
+                auto:PowerInverter
+                auto:ProductionLine
+                auto:SemiconductorComponent
+                auto:SensorSuite
+                auto:TractionBatteryPack
+                auto:Vehicle
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( auto:ComponentBatch
+                iof:MaterialArtifact
+                iof:Organization
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( auto:OEMOrganization
+                auto:RegulatoryAuthority
+                auto:SupplierOrganization
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( qudt:QuantityKind
+                qudt:QuantityValue
+                qudt:Unit
+              )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( auto:ASIL_A
+                        auto:ASIL_B
+                        auto:ASIL_C
+                        auto:ASIL_D
+                        auto:ASIL_QM
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( auto:AllowRelease
+                        auto:BlockOTA_ReHomologationRequired
+                        auto:HoldHomologation
+                        auto:RecallRequired
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( auto:CarbonFootprintIntensity
+                        auto:Temperature
+                        auto:Velocity
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( auto:DEG_CELSIUS
+                        auto:KG_CO2E_PER_KWH
+                        auto:KM_PER_HR
+                        auto:M_PER_SEC
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( auto:ProductionFleet
+                        auto:ShadowMode
+                        auto:ValidationHIL
+                      )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

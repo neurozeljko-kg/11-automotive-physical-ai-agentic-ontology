@@ -1,0 +1,212 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+auto:PhysicalAIIncidentSituationShape
+    a sh:NodeShape ;
+    sh:targetClass auto:PhysicalAIIncidentSituation ;
+    sh:property [
+        sh:path auto:involvesVehicle ;
+        sh:minCount 1 ;
+        sh:class auto:Vehicle ;
+    ] ;
+    sh:property [
+        sh:path auto:operatesInODD ;
+        sh:minCount 1 ;
+        sh:class auto:OpenODDEnvelope ;
+    ] ;
+    sh:property [
+        sh:path auto:vssSignalPath ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^Vehicle(\\.[A-Za-z0-9_]+)+$" ;
+        sh:message "vssSignalPath must use COVESA VSS dot notation starting with Vehicle." ;
+    ] ;
+    sh:property [
+        sh:path ctx:hasValidTime ;
+        sh:minCount 1 ;
+        sh:class ctx:ValidTimeInterval ;
+    ] .
+
+auto:QUDTQuantityValueShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    sh:property [
+        sh:path auto:hasQuantityKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class qudt:QuantityKind ;
+    ] ;
+    sh:property [
+        sh:path auto:hasUnit ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class qudt:Unit ;
+    ] ;
+    sh:property [
+        sh:path auto:numericValue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Incompatible QUDT unit ({$value}) for declared QuantityKind." ;
+        sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?unit AS ?value)
+            WHERE {
+                $this auto:hasQuantityKind ?kind ;
+                      auto:hasUnit ?unit .
+                FILTER (
+                    (?kind = auto:Temperature && ?unit != auto:DEG_CELSIUS) ||
+                    (?kind = auto:CarbonFootprintIntensity && ?unit != auto:KG_CO2E_PER_KWH) ||
+                    (?kind = auto:Velocity && !(?unit IN (auto:KM_PER_HR, auto:M_PER_SEC)))
+                )
+            }
+        """ ;
+    ] .
+
+ctx:ValidTimeIntervalShape
+    a sh:NodeShape ;
+    sh:targetClass ctx:ValidTimeInterval ;
+    sh:property [
+        sh:path ctx:validFrom ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "validTo ({$value}) precedes validFrom." ;
+        sh:select """
+            PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            SELECT $this (?to AS ?value)
+            WHERE {
+                $this ctx:validFrom ?from ; ctx:validTo ?to .
+                FILTER (?to < ?from)
+            }
+        """ ;
+    ] .
+
+ctx:EpistemicTimeIntervalShape
+    a sh:NodeShape ;
+    sh:targetClass ctx:EpistemicTimeInterval ;
+    sh:property [
+        sh:path ctx:recordedAt ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "supersededAt ({$value}) precedes recordedAt." ;
+        sh:select """
+            PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            SELECT $this (?sup AS ?value)
+            WHERE {
+                $this ctx:recordedAt ?rec ; ctx:supersededAt ?sup .
+                FILTER (?sup < ?rec)
+            }
+        """ ;
+    ] .
+
+agt:EpistemicClaimShape
+    a sh:NodeShape ;
+    sh:targetClass agt:EpistemicClaim ;
+    sh:property [
+        sh:path agt:claimStatementText ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path agt:confidenceScore ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+    ] ;
+    sh:property [
+        sh:path agt:hasEpistemicTier ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:EpistemicTier ;
+    ] ;
+    sh:property [
+        sh:path agt:hasArgumentationStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:ArgumentationStatus ;
+    ] ;
+    sh:property [
+        sh:path agt:claimAssertedBy ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path agt:aboutSituation ;
+        sh:minCount 1 ;
+        sh:class ctx:SemanticContextSituation ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Low-trust epistemic tier ({$value}) cannot hold Warranted status." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?tier AS ?value)
+            WHERE {
+                $this agt:hasEpistemicTier ?tier ;
+                      agt:hasArgumentationStatus agt:Warranted .
+                FILTER (?tier IN (agt:Tier_LLMHypothesized, agt:Tier_SelfDeclared))
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Claim derived from tainted source ({$value}) cannot hold Warranted status." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?src AS ?value)
+            WHERE {
+                $this agt:derivedFromTaintedSource ?src ;
+                      agt:hasArgumentationStatus agt:Warranted .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Warranted claim is rebutted by another Warranted claim ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?attacker AS ?value)
+            WHERE {
+                ?attacker agt:rebutsClaim $this ;
+                          agt:hasArgumentationStatus agt:Warranted .
+                $this agt:hasArgumentationStatus agt:Warranted .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Warranted SensorFused/HIL/ThirdPartyAudited claim lacks claimGroundedInEvidence ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?tier AS ?value)
+            WHERE {
+                $this agt:hasEpistemicTier ?tier ;
+                      agt:hasArgumentationStatus agt:Warranted .
+                FILTER (?tier IN (agt:Tier_SensorFused, agt:Tier_HILVerified, agt:Tier_ThirdPartyAudited))
+                FILTER NOT EXISTS { $this agt:claimGroundedInEvidence ?ev . }
+            }
+        """ ;
+    ] .

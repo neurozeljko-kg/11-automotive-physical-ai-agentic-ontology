@@ -1,0 +1,133 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/core/Core/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+auto:BatchLineageRuleShape
+    a sh:NodeShape ;
+    sh:targetClass iof:MaterialArtifact , auto:PowerInverter , auto:SemiconductorComponent , auto:TractionBatteryPack , auto:BatteryCellModule ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            CONSTRUCT {
+                $this auto:affectedByBatch ?batch .
+            }
+            WHERE {
+                $this auto:producedFromBatch/auto:upstreamBatch* ?batch .
+            }
+        """ ;
+    ] ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            PREFIX ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            CONSTRUCT {
+                $this auto:exposedToDefect ?defect .
+                ?veh a auto:RecallCandidateVehicle .
+            }
+            WHERE {
+                $this auto:producedFromBatch/auto:upstreamBatch* ?batch .
+                ?batch auto:hasBatchDefect ?defect .
+                OPTIONAL { ?veh ctx:hasPart $this . }
+            }
+        """ ;
+    ] ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            CONSTRUCT {
+                $this auto:exposedToCVE ?cve .
+            }
+            WHERE {
+                $this auto:producedFromBatch/auto:upstreamBatch* ?batch .
+                ?batch auto:hasBatchCVE ?cve .
+            }
+        """ ;
+    ] .
+
+auto:ComplianceInferenceRuleShape
+    a sh:NodeShape ;
+    sh:targetClass auto:OTAUpdateDeployment ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            CONSTRUCT {
+                $this auto:hasComplianceDecision auto:UNR156_RXSWIN_UpdateBlock .
+            }
+            WHERE {
+                $this auto:changesTypeApproval true .
+                FILTER NOT EXISTS { $this auto:hasComplianceDecision ?d . }
+            }
+        """ ;
+    ] .
+
+auto:BatteryPassportHoldRuleShape
+    a sh:NodeShape ;
+    sh:targetClass auto:BatteryPassport ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            CONSTRUCT {
+                $this auto:hasComplianceDecision auto:HoldHomologation .
+            }
+            WHERE {
+                FILTER NOT EXISTS { $this auto:supportedByEvidence ?ev . }
+                FILTER NOT EXISTS { $this auto:hasComplianceDecision ?d . }
+            }
+        """ ;
+    ] .
+
+agt:MCPDecisionTierRuleShape
+    a sh:NodeShape ;
+    sh:targetClass agt:MCPToolInvocation ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            CONSTRUCT {
+                $this agt:hasGovernanceDecision ?decision .
+            }
+            WHERE {
+                FILTER NOT EXISTS { $this agt:hasGovernanceDecision ?existing . }
+                $this agt:invokesTool ?tool .
+                ?tool agt:isSideEffecting ?sideEff ;
+                      agt:requiresHumanSignOff ?hitl ;
+                      agt:requiresQuorumCount ?quorum ;
+                      agt:hasBlastRadiusCap ?blast .
+                BIND (
+                    IF(?blast = agt:Critical_SafetyOrRegulatory && ?sideEff = true, agt:Hard_Block,
+                    IF(?hitl = true, agt:Escalate_HITL,
+                    IF(?sideEff = true && ?quorum >= 2, agt:DualAgent_Consensus,
+                    IF(?sideEff = false && ?blast = agt:Low_ReadOnly, agt:Autonomous_Allow,
+                    agt:Escalate_HITL)))) AS ?decision
+                )
+            }
+        """ ;
+    ] .
+
+agt:TaintPropagationRuleShape
+    a sh:NodeShape ;
+    sh:targetClass agt:EpistemicClaim ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:construct """
+            PREFIX agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            CONSTRUCT {
+                $this agt:derivedFromTaintedSource ?src ;
+                      agt:hasEffectiveTaintFrom ?cls .
+            }
+            WHERE {
+                $this prov:wasDerivedFrom+ ?src .
+                ?src agt:baseClassification ?cls .
+                FILTER (?cls IN (agt:Tier3_TradeSecret, agt:ExportControlled))
+            }
+        """ ;
+    ] .

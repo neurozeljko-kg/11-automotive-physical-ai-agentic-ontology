@@ -1,0 +1,27 @@
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX skg:  <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#>
+
+SELECT
+    ?concept
+    ?prefEN
+    ?notation
+    ?groundedValue
+    (GROUP_CONCAT(DISTINCT ?lang; separator=", ") AS ?availablePrefLangs)
+    (GROUP_CONCAT(DISTINCT STR(?extRef); separator=", ") AS ?alignedStandards)
+WHERE {
+    skg:Collection_AgenticGovernanceCritical skos:member ?concept .
+    OPTIONAL { ?concept skos:prefLabel ?prefEN . FILTER (LANG(?prefEN) = "en") }
+    OPTIONAL { ?concept skos:notation ?notation . }
+    OPTIONAL { ?concept skg:groundsControlledValue ?groundedValue . }
+    OPTIONAL {
+        ?concept skos:prefLabel ?lbl .
+        BIND (LCASE(LANG(?lbl)) AS ?lang)
+    }
+    OPTIONAL {
+        ?concept (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch|skos:relatedMatch) ?ext .
+        FILTER (?ext != ?concept)
+        ?ext skg:sourceStandardRef ?extRef .
+    }
+}
+GROUP BY ?concept ?prefEN ?notation ?groundedValue
+ORDER BY ?concept

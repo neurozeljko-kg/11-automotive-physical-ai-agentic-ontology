@@ -1,0 +1,375 @@
+@prefix : <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-27/> .
+@prefix oc: <http://neurozeljko.org/ontologies/ontoclean#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/core/Core/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-27/> .
+
+<http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context> rdf:type owl:Ontology ;
+                                                                         owl:versionIRI <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context/1.0.0> ;
+                                                                         rdfs:comment "Modular foundational ontology providing BFO 2020 and IOF Core alignment, Descriptions and Situations (DnS) context modeling, 4D bitemporal tracking (valid time and epistemic time), OntoClean meta-properties, and ontology evolution governance."@en ;
+                                                                         rdfs:label "Upper BFO 2020, IOF Core, DnS Context & Bitemporal Foundation"@en .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#introducedInVersion
+ctx:introducedInVersion rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/ontoclean#dependence
+oc:dependence rdf:type owl:AnnotationProperty ;
+              rdfs:comment "OntoClean Dependence: +D (externally dependent), -D (independent)"@en .
+
+
+###  http://neurozeljko.org/ontologies/ontoclean#identity
+oc:identity rdf:type owl:AnnotationProperty ;
+            rdfs:comment "OntoClean Identity: +O (supplies identity), +I (carries identity), -I (no identity)"@en .
+
+
+###  http://neurozeljko.org/ontologies/ontoclean#rigidity
+oc:rigidity rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/ontoclean#unity
+oc:unity rdf:type owl:AnnotationProperty ;
+         rdfs:comment "OntoClean Unity: +U (carries unity), -U (no unity), ~U (anti-unity)"@en .
+
+
+###  http://purl.org/dc/terms/isReplacedBy
+dcterms:isReplacedBy rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#changeNote
+skos:changeNote rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#assertedInEvent
+ctx:assertedInEvent rdf:type owl:ObjectProperty ;
+                    rdfs:domain bfo:BFO_0000001 ;
+                    rdfs:range ctx:EpistemicAssertionEvent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#definesContextSlice
+ctx:definesContextSlice rdf:type owl:ObjectProperty ;
+                        rdfs:domain ctx:SemanticContextDescription ;
+                        rdfs:range ctx:SemanticContextSlice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#hasContextSetting
+ctx:hasContextSetting rdf:type owl:ObjectProperty ;
+                      rdfs:domain ctx:SemanticContextSituation ;
+                      rdfs:range bfo:BFO_0000001 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#hasEpistemicTime
+ctx:hasEpistemicTime rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain ctx:EpistemicAssertionEvent ;
+                     rdfs:range ctx:EpistemicTimeInterval .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#hasPart
+ctx:hasPart rdf:type owl:ObjectProperty ;
+            owl:inverseOf ctx:isPartOf ;
+            rdf:type owl:TransitiveProperty ;
+            rdfs:domain bfo:BFO_0000040 ;
+            rdfs:range bfo:BFO_0000040 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#hasRole
+ctx:hasRole rdf:type owl:ObjectProperty ;
+            rdfs:domain bfo:BFO_0000004 ;
+            rdfs:range bfo:BFO_0000023 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#hasValidTime
+ctx:hasValidTime rdf:type owl:ObjectProperty ;
+                 rdfs:range ctx:ValidTimeInterval .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#includesEntityInSlice
+ctx:includesEntityInSlice rdf:type owl:ObjectProperty ;
+                          rdfs:domain ctx:SemanticContextSlice ;
+                          rdfs:range bfo:BFO_0000001 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#isPartOf
+ctx:isPartOf rdf:type owl:ObjectProperty ,
+                      owl:TransitiveProperty ;
+             rdfs:domain bfo:BFO_0000040 ;
+             rdfs:range bfo:BFO_0000040 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#isSatisfiedBySituation
+ctx:isSatisfiedBySituation rdf:type owl:ObjectProperty ;
+                           owl:inverseOf ctx:satisfiesDescription ;
+                           rdfs:domain ctx:SemanticContextDescription ;
+                           rdfs:range ctx:SemanticContextSituation .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#realizedInProcess
+ctx:realizedInProcess rdf:type owl:ObjectProperty ;
+                      rdfs:domain bfo:BFO_0000023 ;
+                      rdfs:range bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#satisfiesDescription
+ctx:satisfiesDescription rdf:type owl:ObjectProperty ;
+                         rdfs:domain ctx:SemanticContextSituation ;
+                         rdfs:range ctx:SemanticContextDescription .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#supersedesAssertion
+ctx:supersedesAssertion rdf:type owl:ObjectProperty ,
+                                 owl:TransitiveProperty ;
+                        rdfs:domain ctx:EpistemicAssertionEvent ;
+                        rdfs:range ctx:EpistemicAssertionEvent .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#contextHash
+ctx:contextHash rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain ctx:SemanticContextSlice ;
+                rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#recordedAt
+ctx:recordedAt rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain ctx:EpistemicTimeInterval ;
+               rdfs:range xsd:dateTime .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#supersededAt
+ctx:supersededAt rdf:type owl:DatatypeProperty ,
+                          owl:FunctionalProperty ;
+                 rdfs:domain ctx:EpistemicTimeInterval ;
+                 rdfs:range xsd:dateTime .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#validFrom
+ctx:validFrom rdf:type owl:DatatypeProperty ;
+              rdfs:domain ctx:ValidTimeInterval ;
+              rdfs:range xsd:dateTime .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#validTo
+ctx:validTo rdf:type owl:DatatypeProperty ;
+            rdfs:domain ctx:ValidTimeInterval ;
+            rdfs:range xsd:dateTime .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#versionTag
+ctx:versionTag rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:range xsd:string .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#EpistemicAssertionEvent
+ctx:EpistemicAssertionEvent rdf:type owl:Class ;
+                            rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#EpistemicTimeInterval
+ctx:EpistemicTimeInterval rdf:type owl:Class ;
+                          rdfs:subClassOf bfo:BFO_0000008 ;
+                          owl:disjointWith ctx:ValidTimeInterval .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#FunctionalAgentRole
+ctx:FunctionalAgentRole rdf:type owl:Class ;
+                        rdfs:subClassOf bfo:BFO_0000023 ;
+                        oc:dependence "+D" ;
+                        oc:identity "-I" ;
+                        oc:rigidity "~R" ;
+                        oc:unity "-U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#SemanticContextDescription
+ctx:SemanticContextDescription rdf:type owl:Class ;
+                               rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#SemanticContextSituation
+ctx:SemanticContextSituation rdf:type owl:Class ;
+                             rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#SemanticContextSlice
+ctx:SemanticContextSlice rdf:type owl:Class ;
+                         rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#ValidTimeInterval
+ctx:ValidTimeInterval rdf:type owl:Class ;
+                      rdfs:subClassOf bfo:BFO_0000008 .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000001
+bfo:BFO_0000001 rdf:type owl:Class ;
+                rdfs:label "entity"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000002
+bfo:BFO_0000002 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000001 ;
+                owl:disjointWith bfo:BFO_0000003 ;
+                rdfs:label "continuant"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000003
+bfo:BFO_0000003 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000001 ;
+                rdfs:label "occurrent"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000004
+bfo:BFO_0000004 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000002 ;
+                rdfs:label "independent continuant"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000008
+bfo:BFO_0000008 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000003 ;
+                owl:disjointWith bfo:BFO_0000015 ;
+                rdfs:label "temporal region"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000015
+bfo:BFO_0000015 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000003 ;
+                rdfs:label "process"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000019
+bfo:BFO_0000019 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000020 ;
+                owl:disjointWith bfo:BFO_0000023 ;
+                rdfs:label "quality"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000020
+bfo:BFO_0000020 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000002 ;
+                rdfs:label "specifically dependent continuant"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000023
+bfo:BFO_0000023 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000020 ;
+                rdfs:label "role"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000029
+bfo:BFO_0000029 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000004 ;
+                owl:disjointWith bfo:BFO_0000040 ;
+                rdfs:label "site"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000031
+bfo:BFO_0000031 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000002 ;
+                rdfs:label "generically dependent continuant"@en .
+
+
+###  http://purl.obolibrary.org/obo/BFO_0000040
+bfo:BFO_0000040 rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000004 ;
+                rdfs:label "material entity"@en .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/Assembly
+iof:Assembly rdf:type owl:Class ;
+             rdfs:subClassOf iof:MaterialArtifact .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/DesignSpecification
+iof:DesignSpecification rdf:type owl:Class ;
+                        rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/EngineeredSystem
+iof:EngineeredSystem rdf:type owl:Class ;
+                     rdfs:subClassOf iof:MaterialArtifact .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/InformationContentEntity
+iof:InformationContentEntity rdf:type owl:Class ;
+                             rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/ManufacturingProcess
+iof:ManufacturingProcess rdf:type owl:Class ;
+                         rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/MaterialArtifact
+iof:MaterialArtifact rdf:type owl:Class ;
+                     rdfs:subClassOf bfo:BFO_0000040 ;
+                     owl:disjointWith iof:Organization ;
+                     oc:dependence "-D" ;
+                     oc:identity "+O" ;
+                     oc:rigidity "+R" ;
+                     oc:unity "+U" .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/Organization
+iof:Organization rdf:type owl:Class ;
+                 rdfs:subClassOf bfo:BFO_0000040 ;
+                 oc:dependence "-D" ;
+                 oc:identity "+O" ;
+                 oc:rigidity "+R" ;
+                 oc:unity "+U" .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/RequirementSpecification
+iof:RequirementSpecification rdf:type owl:Class ;
+                             rdfs:subClassOf iof:InformationContentEntity .
+
+
+###  https://spec.industrialontologies.org/ontology/core/Core/SupplierRole
+iof:SupplierRole rdf:type owl:Class ;
+                 rdfs:subClassOf bfo:BFO_0000023 ;
+                 oc:dependence "+D" ;
+                 oc:identity "-I" ;
+                 oc:rigidity "~R" ;
+                 oc:unity "-U" .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( bfo:BFO_0000004
+                bfo:BFO_0000020
+                bfo:BFO_0000031
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

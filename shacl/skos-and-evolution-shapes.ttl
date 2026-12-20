@@ -1,0 +1,332 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix skg:  <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#> .
+@prefix evo:  <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# SKOS constraints (M4)
+
+skg:ConceptSchemeShape
+    a sh:NodeShape ;
+    sh:targetClass skos:ConceptScheme , skg:ExternalStandardScheme ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:message "ConceptScheme requires at least one language-tagged skos:prefLabel." ;
+    ] ;
+    sh:property [
+        sh:path skg:requiredLangTags ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[a-z]{2}(-[A-Z]{2})?(,[a-z]{2}(-[A-Z]{2})?)*$" ;
+        sh:message "requiredLangTags must be a single comma-separated list (e.g. 'en' or 'en,de,sr')." ;
+    ] .
+
+skg:ConceptShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path [ sh:alternativePath ( skos:inScheme skos:topConceptOf ) ] ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Concept must reference a ConceptScheme via skos:inScheme or skos:topConceptOf." ;
+    ] ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:message "Concept requires at least one language-tagged skos:prefLabel." ;
+    ] ;
+    sh:property [
+        sh:path skos:notation ;
+        sh:datatype xsd:string ;
+        sh:message "skos:notation must be typed as xsd:string." ;
+    ] ;
+    # Annotation IRI link avoids OWL 2 punning when referencing classes
+    sh:property [
+        sh:path skg:groundsOntologyClass ;
+        sh:nodeKind sh:IRI ;
+        sh:message "skg:groundsOntologyClass must be an IRI." ;
+    ] ;
+    sh:property [
+        sh:path skg:groundsControlledValue ;
+        sh:nodeKind sh:IRI ;
+        sh:message "skg:groundsControlledValue must be a named individual IRI." ;
+    ] ;
+    # Check prefLabel coverage against scheme-level requiredLangTags
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Missing required skos:prefLabel for language '{$value}'." ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            PREFIX skg:  <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#>
+            SELECT $this (?lang AS ?value)
+            WHERE {
+                $this (skos:inScheme|skos:topConceptOf) ?scheme .
+                ?scheme skg:requiredLangTags ?reqTags .
+                BIND (CONCAT(",", LCASE(REPLACE(?reqTags, "\\\\s+", "")), ",") AS ?normTags)
+                { BIND ("en" AS ?lang) } UNION
+                { BIND ("de" AS ?lang) } UNION
+                { BIND ("sr" AS ?lang) } UNION
+                { BIND ("fr" AS ?lang) } UNION
+                { BIND ("it" AS ?lang) } UNION
+                { BIND ("cs" AS ?lang) } UNION
+                { BIND ("es" AS ?lang) } UNION
+                { BIND ("hu" AS ?lang) } UNION
+                { BIND ("ja" AS ?lang) } UNION
+                { BIND ("zh" AS ?lang) }
+                FILTER (CONTAINS(?normTags, CONCAT(",", ?lang, ",")))
+                FILTER NOT EXISTS {
+                    $this skos:prefLabel ?lbl .
+                    FILTER (LCASE(LANG(?lbl)) = ?lang)
+                }
+            }
+        """ ;
+    ] ;
+    # SKOS S14: unique prefLabel per language tag
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "SKOS S14: duplicate skos:prefLabel for same language tag ({$value})." ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this (?l1 AS ?value)
+            WHERE {
+                $this skos:prefLabel ?l1 , ?l2 .
+                FILTER (LCASE(LANG(?l1)) = LCASE(LANG(?l2)) && STR(?l1) != STR(?l2))
+            }
+        """ ;
+    ] ;
+    # SKOS S13: disjoint prefLabel / altLabel / hiddenLabel per language
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "SKOS S13: duplicate lexical form across label properties in same language ({$value})." ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this (?l1 AS ?value)
+            WHERE {
+                $this ?p1 ?l1 ; ?p2 ?l2 .
+                FILTER (?p1 IN (skos:prefLabel, skos:altLabel, skos:hiddenLabel))
+                FILTER (?p2 IN (skos:prefLabel, skos:altLabel, skos:hiddenLabel))
+                FILTER (STR(?p1) < STR(?p2))
+                FILTER (LCASE(LANG(?l1)) = LCASE(LANG(?l2)) && LCASE(STR(?l1)) = LCASE(STR(?l2)))
+            }
+        """ ;
+    ] ;
+    # SKOS S27: enforced in SHACL to avoid OWL 2 DL non-simple property restriction
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "SKOS S27: concept linked to {$value} by both hierarchical and related properties." ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this (?other AS ?value)
+            WHERE {
+                $this (skos:broader|skos:broadMatch|skos:broaderTransitive|^skos:narrower|^skos:narrowMatch|^skos:narrowerTransitive)+ ?other .
+                $this (skos:related|skos:relatedMatch|^skos:related|^skos:relatedMatch) ?other .
+            }
+        """ ;
+    ] .
+
+# Flag intra-scheme mapping assertions; ignore reflexive inferences
+skg:ConceptIntraSchemeMappingWarningShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Intra-scheme mapping relation to {$value}; use broader, narrower, or related within a scheme." ;
+        sh:select """
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this (?other AS ?value)
+            WHERE {
+                $this (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch|skos:relatedMatch) ?other .
+                FILTER (?other != $this)
+                $this  (skos:inScheme|skos:topConceptOf) ?scheme .
+                ?other (skos:inScheme|skos:topConceptOf) ?scheme .
+            }
+        """ ;
+    ] .
+
+skg:CollectionShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Collection ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:message "Collection requires at least one language-tagged skos:prefLabel." ;
+    ] ;
+    sh:property [
+        sh:path skos:member ;
+        sh:minCount 1 ;
+        sh:class skos:Concept ;
+        sh:message "Collection must have at least one skos:Concept member." ;
+    ] .
+
+# Schema evolution constraints (M5)
+
+evo:OntologyReleaseVersionShape
+    a sh:NodeShape ;
+    sh:targetClass evo:OntologyReleaseVersion ;
+    sh:property [
+        sh:path evo:versionTag ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]+\\.[0-9]+\\.[0-9]+$" ;
+        sh:message "versionTag must match MAJOR.MINOR.PATCH." ;
+    ] ;
+    sh:property [
+        sh:path evo:releaseDate ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp ;
+        sh:message "releaseDate must be an xsd:dateTimeStamp." ;
+    ] .
+
+evo:MigrationRuleShape
+    a sh:NodeShape ;
+    sh:targetClass evo:MigrationRule , evo:ExactRenameRule , evo:ClassSplitRule , evo:ClassMergeRule ;
+    sh:property [
+        sh:path evo:sourceVersion ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:OntologyReleaseVersion ;
+    ] ;
+    sh:property [
+        sh:path evo:targetVersion ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:OntologyReleaseVersion ;
+    ] ;
+    sh:property [
+        sh:path evo:hasCompatibilityStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:BackwardCompatibilityStatus ;
+    ] ;
+    sh:property [
+        sh:path evo:relatesToSKOSConcept ;
+        sh:minCount 1 ;
+        sh:class skos:Concept ;
+    ] ;
+    sh:property [
+        sh:path evo:isBreakingChange ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path evo:changeTicketID ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^CHG-AUTO-[0-9]{4}-[0-9]{3}$" ;
+        sh:message "changeTicketID must match CHG-AUTO-YYYY-NNN." ;
+    ] ;
+    sh:property [
+        sh:path evo:deprecatedSourceIRI ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "evo:deprecatedSourceIRI must be an IRI." ;
+    ] ;
+    sh:property [
+        sh:path evo:replacedByIRI ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "evo:replacedByIRI must be an IRI." ;
+    ] ;
+    sh:property [
+        sh:path evo:migrationRationale ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "targetVersion releaseDate must be later than sourceVersion releaseDate ({$value})." ;
+        sh:select """
+            PREFIX evo: <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#>
+            SELECT $this (?tgt AS ?value)
+            WHERE {
+                $this evo:sourceVersion ?src ; evo:targetVersion ?tgt .
+                ?src evo:releaseDate ?srcDate .
+                ?tgt evo:releaseDate ?tgtDate .
+                FILTER (?tgtDate <= ?srcDate)
+            }
+        """ ;
+    ] .
+
+evo:DeprecationNoticeShape
+    a sh:NodeShape ;
+    sh:targetClass evo:DeprecationNotice ;
+    sh:property [
+        sh:path evo:sourceVersion ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:OntologyReleaseVersion ;
+    ] ;
+    sh:property [
+        sh:path evo:targetVersion ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:OntologyReleaseVersion ;
+    ] ;
+    sh:property [
+        sh:path evo:governedByMigrationRule ;
+        sh:minCount 1 ;
+        sh:class evo:MigrationRule ;
+    ] ;
+    sh:property [
+        sh:path evo:hasCompatibilityStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class evo:BackwardCompatibilityStatus ;
+    ] ;
+    sh:property [
+        sh:path evo:sunsetDate ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp ;
+    ] ;
+    sh:property [
+        sh:path evo:isBreakingChange ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "sunsetDate ({$value}) precedes targetVersion releaseDate." ;
+        sh:select """
+            PREFIX evo: <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#>
+            SELECT $this (?sunset AS ?value)
+            WHERE {
+                $this evo:sunsetDate ?sunset ; evo:targetVersion ?tgt .
+                ?tgt evo:releaseDate ?tgtDate .
+                FILTER (?sunset < ?tgtDate)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "isBreakingChange disagrees with governed MigrationRule ({$value})." ;
+        sh:select """
+            PREFIX evo: <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#>
+            SELECT $this (?rule AS ?value)
+            WHERE {
+                $this evo:isBreakingChange ?noticeFlag ;
+                      evo:governedByMigrationRule ?rule .
+                ?rule evo:isBreakingChange ?ruleFlag .
+                FILTER (?noticeFlag != ?ruleFlag)
+            }
+        """ ;
+    ] .

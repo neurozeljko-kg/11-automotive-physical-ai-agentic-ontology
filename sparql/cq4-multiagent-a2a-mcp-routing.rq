@@ -1,0 +1,29 @@
+PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+
+SELECT
+    ?invocation
+    ?agent
+    ?toolName
+    ?sideEffecting
+    ?hitlRequired
+    ?quorumRequired
+    ?reversibility
+    ?blastRadius
+    ?decision
+    (COUNT(DISTINCT ?approver) AS ?approverCount)
+WHERE {
+    ?invocation a agt:MCPToolInvocation ;
+                agt:executedByAgent ?agent ;
+                agt:invokesTool ?tool ;
+                agt:hasGovernanceDecision ?decision .
+    ?tool agt:mcpToolName ?toolName ;
+          agt:isSideEffecting ?sideEffecting ;
+          agt:requiresHumanSignOff ?hitlRequired ;
+          agt:requiresQuorumCount ?quorumRequired ;
+          agt:hasReversibility ?reversibility ;
+          agt:hasBlastRadiusCap ?blastRadius .
+    OPTIONAL { ?invocation agt:approvedByAgent ?approver . }
+}
+GROUP BY ?invocation ?agent ?toolName ?sideEffecting ?hitlRequired ?quorumRequired ?reversibility ?blastRadius ?decision
+ORDER BY ?invocation

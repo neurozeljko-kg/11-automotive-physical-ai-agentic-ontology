@@ -1,0 +1,29 @@
+name: Ontology Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ontology, SHACL-AF, CQ, compiler, and OBDA test suite
+        run: pytest -v
+
+      - name: Export validation artifacts and smoke-test context compiler
+        run: |
+          python scripts/export_artifacts.py
+          python src/context_compiler.py --slice http://neurozeljko.org/ontologies/automotive-ai/data#Slice_BatteryAudit_LeakCheck --strict > /tmp/compiled-slice.json
+          python -c "import json; d = json.load(open('/tmp/compiled-slice.json')); assert d['audit']['within_budget']; assert d['audit']['redacted_entities']"

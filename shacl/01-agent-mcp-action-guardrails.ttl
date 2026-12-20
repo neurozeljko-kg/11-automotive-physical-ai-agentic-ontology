@@ -1,0 +1,283 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+agt:MCPToolSpecificationShape
+    a sh:NodeShape ;
+    sh:targetClass agt:MCPToolSpecification ;
+    sh:property [
+        sh:path agt:mcpToolName ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" ;
+        sh:message "mcpToolName must follow namespace.action format." ;
+    ] ;
+    sh:property [
+        sh:path agt:toolJsonSchemaUri ;
+        sh:minCount 1 ;
+        sh:datatype xsd:anyURI ;
+    ] ;
+    sh:property [
+        sh:path agt:isSideEffecting ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path agt:requiresHumanSignOff ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path agt:requiresQuorumCount ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path agt:maxTargetVinCount ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path agt:requiresCapability ;
+        sh:minCount 1 ;
+        sh:class agt:AgentCapability ;
+    ] ;
+    sh:property [
+        sh:path agt:requiresAutonomyTier ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:AutonomyTier ;
+    ] ;
+    sh:property [
+        sh:path agt:hasBlastRadiusCap ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:BlastRadiusLevel ;
+    ] ;
+    sh:property [
+        sh:path agt:hasReversibility ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:ReversibilityClass ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "High/Critical side-effecting tool requires human sign-off ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?blast AS ?value)
+            WHERE {
+                $this agt:isSideEffecting true ;
+                      agt:hasBlastRadiusCap ?blast ;
+                      agt:requiresHumanSignOff ?signOff .
+                FILTER (?blast IN (agt:High_FleetOrLine, agt:Critical_SafetyOrRegulatory))
+                FILTER (?signOff != true)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Irreversible tool requires human sign-off and quorum >= 2 ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?quorum AS ?value)
+            WHERE {
+                $this agt:hasReversibility agt:Irreversible ;
+                      agt:requiresHumanSignOff ?signOff ;
+                      agt:requiresQuorumCount ?quorum .
+                FILTER (?signOff != true || ?quorum < 2)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Critical blast-radius tool cannot run under Tier3_BoundedAutonomous ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?tier AS ?value)
+            WHERE {
+                $this agt:hasBlastRadiusCap agt:Critical_SafetyOrRegulatory ;
+                      agt:requiresAutonomyTier ?tier .
+                FILTER (?tier = agt:Tier3_BoundedAutonomous)
+            }
+        """ ;
+    ] .
+
+agt:MCPToolCompensationWarningShape
+    a sh:NodeShape ;
+    sh:targetClass agt:MCPToolSpecification ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Compensatable side-effecting tool has no compensating tool declared ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this ($this AS ?value)
+            WHERE {
+                $this agt:isSideEffecting true ;
+                      agt:hasReversibility agt:CompensatableRollback .
+                FILTER NOT EXISTS { $this agt:hasCompensatingTool ?comp . }
+            }
+        """ ;
+    ] .
+
+agt:MCPToolInvocationShape
+    a sh:NodeShape ;
+    sh:targetClass agt:MCPToolInvocation ;
+    sh:property [
+        sh:path agt:executedByAgent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:AIAgent ;
+    ] ;
+    sh:property [
+        sh:path agt:invokesTool ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:MCPToolSpecification ;
+    ] ;
+    sh:property [
+        sh:path agt:operatesOnContextSlice ;
+        sh:minCount 1 ;
+        sh:class ctx:SemanticContextSlice ;
+    ] ;
+    sh:property [
+        sh:path agt:hasGovernanceDecision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:ActionGovernanceDecision ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Executing agent lacks required capability ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?cap AS ?value)
+            WHERE {
+                $this agt:executedByAgent ?agent ;
+                      agt:invokesTool ?tool .
+                ?tool agt:requiresCapability ?cap .
+                FILTER NOT EXISTS { ?agent agt:hasCapability ?cap . }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Autonomous_Allow cannot authorize a side-effecting tool ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?tool AS ?value)
+            WHERE {
+                $this agt:hasGovernanceDecision agt:Autonomous_Allow ;
+                      agt:invokesTool ?tool .
+                ?tool agt:isSideEffecting true .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Non-blocked invocation requiring human sign-off lacks HumanSupervisorRole approval ({$value})." ;
+        sh:select """
+            PREFIX agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            PREFIX ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this (?tool AS ?value)
+            WHERE {
+                $this agt:invokesTool ?tool ;
+                      agt:hasGovernanceDecision ?dec .
+                ?tool agt:requiresHumanSignOff true .
+                FILTER (?dec != agt:Hard_Block)
+                FILTER NOT EXISTS {
+                    $this agt:approvedByAgent ?approver .
+                    ?approver ctx:hasRole ?role .
+                    ?role a/rdfs:subClassOf* agt:HumanSupervisorRole .
+                }
+            }
+        """ ;
+    ] ;
+    # Distinct-approver checks avoid nested SELECT pre-binding restrictions (quorum 1..3)
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "DualAgent_Consensus invocation has fewer distinct approvers than required quorum ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this (?quorum AS ?value)
+            WHERE {
+                $this agt:hasGovernanceDecision agt:DualAgent_Consensus ;
+                      agt:invokesTool ?tool .
+                ?tool agt:requiresQuorumCount ?quorum .
+                FILTER (
+                    (?quorum >= 1 && NOT EXISTS {
+                        $this agt:approvedByAgent ?a1 .
+                    }) ||
+                    (?quorum >= 2 && NOT EXISTS {
+                        $this agt:approvedByAgent ?a1 , ?a2 .
+                        FILTER (?a1 != ?a2)
+                    }) ||
+                    (?quorum >= 3 && NOT EXISTS {
+                        $this agt:approvedByAgent ?a1 , ?a2 , ?a3 .
+                        FILTER (?a1 != ?a2 && ?a1 != ?a3 && ?a2 != ?a3)
+                    })
+                )
+            }
+        """ ;
+    ] .
+
+agt:A2AHandoffEventShape
+    a sh:NodeShape ;
+    sh:targetClass agt:A2AHandoffEvent ;
+    sh:property [
+        sh:path agt:handoffFromAgent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:AIAgent ;
+    ] ;
+    sh:property [
+        sh:path agt:handoffToAgent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:AIAgent ;
+    ] ;
+    sh:property [
+        sh:path agt:transfersContextSlice ;
+        sh:minCount 1 ;
+        sh:class ctx:SemanticContextSlice ;
+    ] ;
+    sh:property [
+        sh:path agt:usesHandoffProtocol ;
+        sh:minCount 1 ;
+        sh:class agt:A2AHandoffProtocol ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Disallowed A2A handoff target role ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            SELECT $this (?toRole AS ?value)
+            WHERE {
+                $this agt:handoffFromAgent ?from ;
+                      agt:handoffToAgent ?to .
+                ?from ctx:hasRole ?fromRole .
+                ?to ctx:hasRole ?toRole .
+                FILTER (?from = ?to || NOT EXISTS { ?fromRole agt:allowedHandoffTarget ?toRole . })
+            }
+        """ ;
+    ] .

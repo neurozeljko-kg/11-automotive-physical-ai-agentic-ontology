@@ -1,0 +1,109 @@
+[PrefixDeclaration]
+auto:   http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#
+ctx:    http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#
+agt:    http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#
+data:   http://neurozeljko.org/ontologies/automotive-ai/data#
+xsd:    http://www.w3.org/2001/XMLSchema#
+rdfs:   http://www.w3.org/2000/01/rdf-schema#
+
+[MappingDeclaration] @collection [[
+mappingId   map-oems
+target      data:OEM_{bpn_code} a auto:OEMOrganization ; rdfs:label {org_name}@en ; auto:bpnCode {bpn_code}^^xsd:string .
+source      SELECT bpn_code, org_name FROM oem_orgs
+
+mappingId   map-plants
+target      data:Plant_{plant_code} a auto:ProductionPlant ; rdfs:label {plant_name}@en ; auto:operatedByOEM data:OEM_{oem_bpn} .
+source      SELECT plant_code, plant_name, oem_bpn FROM plants
+
+mappingId   map-lines
+target      data:Line_{line_code} a auto:ProductionLine ; rdfs:label {line_name}@en ; auto:lineDowntimeCostEurPerMin {downtime_eur_per_min}^^xsd:decimal .
+source      SELECT line_code, line_name, downtime_eur_per_min FROM production_lines
+
+mappingId   map-plant-lines
+target      data:Plant_{plant_code} auto:hasProductionLine data:Line_{line_code} .
+source      SELECT plant_code, line_code FROM production_lines
+
+mappingId   map-suppliers
+target      data:Supplier_{bpn_code} a auto:SupplierOrganization ; rdfs:label {supplier_name}@en ; auto:bpnCode {bpn_code}^^xsd:string .
+source      SELECT bpn_code, supplier_name FROM suppliers
+
+mappingId   map-batches
+target      data:Batch_{batch_code} a auto:ComponentBatch ; auto:batchCode {batch_code}^^xsd:string ; auto:suppliedBy data:Supplier_{supplier_bpn} .
+source      SELECT batch_code, supplier_bpn FROM vda4987_batches
+
+mappingId   map-batch-upstream
+target      data:Batch_{batch_code} auto:upstreamBatch data:Batch_{upstream_batch_code} .
+source      SELECT batch_code, upstream_batch_code FROM vda4987_batches WHERE upstream_batch_code IS NOT NULL
+
+mappingId   map-defects
+target      data:Defect_{alert_id} a auto:QualityDefectAlert ; rdfs:label {summary}@en ; auto:estimatedRecallCostEurPerVin {recall_eur_per_vin}^^xsd:decimal .
+source      SELECT alert_id, summary, recall_eur_per_vin FROM defect_alerts
+
+mappingId   map-batch-defects
+target      data:Batch_{batch_code} auto:hasBatchDefect data:Defect_{alert_id} .
+source      SELECT batch_code, alert_id FROM defect_alerts
+
+mappingId   map-software
+target      data:SW_{sw_id} a auto:SoftwarePackage ; auto:hasASILLevel auto:{asil_level} ; auto:hasRXSWIN data:RXSWIN_{rxswin_code} .
+source      SELECT sw_id, asil_level, rxswin_code FROM software_packages
+
+mappingId   map-rxswin
+target      data:RXSWIN_{rxswin_code} a auto:RXSWINRecord ; auto:rxswinCode {rxswin_code}^^xsd:string .
+source      SELECT DISTINCT rxswin_code FROM software_packages
+
+mappingId   map-cves
+target      data:CVE_{cve_id} a auto:CyberVulnerabilityCVE ; auto:cveId {cve_id}^^xsd:string ; auto:cvssScore {cvss_score}^^xsd:decimal .
+source      SELECT cve_id, cvss_score FROM cve_advisories
+
+mappingId   map-batch-cves
+target      data:Batch_{affected_batch_code} auto:hasBatchCVE data:CVE_{cve_id} .
+source      SELECT affected_batch_code, cve_id FROM cve_advisories WHERE affected_batch_code IS NOT NULL
+
+mappingId   map-sw-cves
+target      data:SW_{affected_sw_id} auto:hasSoftwareCVE data:CVE_{cve_id} .
+source      SELECT affected_sw_id, cve_id FROM cve_advisories WHERE affected_sw_id IS NOT NULL
+
+mappingId   map-vehicles
+target      data:Vehicle_{vin} a auto:BatteryElectricVehicle ; auto:vinCode {vin}^^xsd:string ; auto:manufacturedAtPlant data:Plant_{plant_code} ; auto:hasDeploymentMode auto:{deployment_mode} .
+source      SELECT vin, plant_code, deployment_mode FROM vehicles
+
+mappingId   map-installs-inverter
+target      data:Part_{equi_serial} a auto:PowerInverter ; auto:serialNumber {equi_serial}^^xsd:string ; auto:partNumber {part_number}^^xsd:string ; auto:producedFromBatch data:Batch_{batch_code} ; auto:runsSoftware data:SW_{sw_id} .
+source      SELECT equi_serial, part_number, batch_code, sw_id FROM bommat_equi_installs WHERE part_number = 'INV-SIC-800V-R2'
+
+mappingId   map-installs-pack
+target      data:Part_{equi_serial} a auto:TractionBatteryPack ; auto:serialNumber {equi_serial}^^xsd:string ; auto:partNumber {part_number}^^xsd:string ; auto:producedFromBatch data:Batch_{batch_code} .
+source      SELECT equi_serial, part_number, batch_code FROM bommat_equi_installs WHERE part_number = 'HV-PACK-95KWH-V2'
+
+mappingId   map-installs-cell
+target      data:Part_{equi_serial} a auto:BatteryCellModule ; auto:serialNumber {equi_serial}^^xsd:string ; auto:partNumber {part_number}^^xsd:string ; auto:producedFromBatch data:Batch_{batch_code} ; auto:isSubComponentOf data:Part_{parent_serial} .
+source      SELECT equi_serial, part_number, batch_code, parent_serial FROM bommat_equi_installs WHERE part_number = 'CELL-MOD-NMC811-A' AND parent_serial IS NOT NULL
+
+mappingId   map-install-situation
+target      data:Install_{install_id} a auto:PartInstallationSituation ; auto:hasHostVehicle data:Vehicle_{vin} ; auto:hasInstalledPart data:Part_{equi_serial} ; ctx:hasValidTime data:VT_{install_id} .
+source      SELECT install_id, vin, equi_serial FROM bommat_equi_installs
+
+mappingId   map-install-vt
+target      data:VT_{install_id} a ctx:ValidTimeInterval ; ctx:validFrom {valid_from}^^xsd:dateTime ; ctx:validTo {valid_to}^^xsd:dateTime .
+source      SELECT install_id, valid_from, valid_to FROM bommat_equi_installs
+
+mappingId   map-vehicle-parts
+target      data:Vehicle_{vin} ctx:hasPart data:Part_{equi_serial} .
+source      SELECT vin, equi_serial FROM bommat_equi_installs
+
+mappingId   map-battery-passports
+target      data:BP_{battery_serial} a auto:BatteryPassport ; auto:batteryPassportId {passport_id}^^xsd:string ; auto:pcfKgCO2ePerKWh {pcf_kg_co2e_per_kwh}^^xsd:decimal ; auto:recycledCobaltPct {recycled_cobalt_pct}^^xsd:decimal ; auto:recycledLithiumPct {recycled_lithium_pct}^^xsd:decimal ; auto:recycledNickelPct {recycled_nickel_pct}^^xsd:decimal ; auto:stateOfHealthPct {soh_pct}^^xsd:decimal ; auto:hasComplianceDecision auto:{compliance_decision} .
+source      SELECT battery_serial, passport_id, pcf_kg_co2e_per_kwh, recycled_cobalt_pct, recycled_lithium_pct, recycled_nickel_pct, soh_pct, compliance_decision FROM battery_passports
+
+mappingId   map-pack-passport
+target      data:Part_{battery_serial} auto:hasBatteryPassport data:BP_{battery_serial} .
+source      SELECT battery_serial FROM battery_passports
+
+mappingId   map-incidents
+target      data:Inc_{incident_id} a auto:PhysicalAIIncidentSituation ; auto:involvesVehicle data:Vehicle_{vin} ; auto:vssSignalPath {vss_signal_path}^^xsd:string ; auto:triggersDefectAlert data:Defect_{alert_id} .
+source      SELECT incident_id, vin, vss_signal_path, alert_id FROM fleet_incidents WHERE alert_id IS NOT NULL
+
+mappingId   map-ota
+target      data:OTA_{ota_id} a auto:OTAUpdateDeployment ; auto:targetsVehicle data:Vehicle_{vin} ; auto:targetsSoftware data:SW_{sw_id} ; auto:changesTypeApproval {changes_type_approval}^^xsd:boolean ; auto:hasComplianceDecision auto:{compliance_decision} .
+source      SELECT ota_id, vin, sw_id, changes_type_approval, compliance_decision FROM ota_deployments
+]]

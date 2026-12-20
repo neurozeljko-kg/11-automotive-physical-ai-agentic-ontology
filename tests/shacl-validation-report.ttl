@@ -1,0 +1,56 @@
+@prefix agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[] a sh:ValidationReport ;
+    sh:conforms true ;
+    sh:result [ a sh:ValidationResult ;
+            sh:focusNode <http://neurozeljko.org/ontologies/automotive-ai/data#BatteryPassport_VIN003> ;
+            sh:resultMessage "Below 2031 EU 2023/1542 recycled-content target (Co>=16, Li>=6, Ni>=6) or OEM PCF ceiling 75 kg CO2e/kWh (79.3)." ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraint [ a sh:SPARQLConstraint ;
+                    sh:message "Below 2031 EU 2023/1542 recycled-content target (Co>=16, Li>=6, Ni>=6) or OEM PCF ceiling 75 kg CO2e/kWh ({$value})." ;
+                    sh:select """
+            PREFIX auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#>
+            SELECT $this (?pcf AS ?value)
+            WHERE {
+                $this auto:recycledCobaltPct ?co ;
+                      auto:recycledLithiumPct ?li ;
+                      auto:recycledNickelPct ?ni ;
+                      auto:pcfKgCO2ePerKWh ?pcf .
+                FILTER (?co < 16.0 || ?li < 6.0 || ?ni < 6.0 || ?pcf > 75.0)
+            }
+        """ ] ;
+            sh:sourceConstraintComponent sh:SPARQLConstraintComponent ;
+            sh:sourceShape auto:BatteryPassport2031ReadinessWarningShape ;
+            sh:value 79.3 ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <http://neurozeljko.org/ontologies/automotive-ai/data#Tool_ReleaseBatch> ;
+            sh:resultMessage "Compensatable side-effecting tool has no compensating tool declared (http://neurozeljko.org/ontologies/automotive-ai/data#Tool_ReleaseBatch)." ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraint _:n257aa98021de4995bb4ab0e28b5310f8b14 ;
+            sh:sourceConstraintComponent sh:SPARQLConstraintComponent ;
+            sh:sourceShape agt:MCPToolCompensationWarningShape ;
+            sh:value <http://neurozeljko.org/ontologies/automotive-ai/data#Tool_ReleaseBatch> ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <http://neurozeljko.org/ontologies/automotive-ai/data#Tool_HaltLine> ;
+            sh:resultMessage "Compensatable side-effecting tool has no compensating tool declared (http://neurozeljko.org/ontologies/automotive-ai/data#Tool_HaltLine)." ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraint _:n257aa98021de4995bb4ab0e28b5310f8b14 ;
+            sh:sourceConstraintComponent sh:SPARQLConstraintComponent ;
+            sh:sourceShape agt:MCPToolCompensationWarningShape ;
+            sh:value <http://neurozeljko.org/ontologies/automotive-ai/data#Tool_HaltLine> ] .
+
+_:n257aa98021de4995bb4ab0e28b5310f8b14 a sh:SPARQLConstraint ;
+    sh:message "Compensatable side-effecting tool has no compensating tool declared ({$value})." ;
+    sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            SELECT $this ($this AS ?value)
+            WHERE {
+                $this agt:isSideEffecting true ;
+                      agt:hasReversibility agt:CompensatableRollback .
+                FILTER NOT EXISTS { $this agt:hasCompensatingTool ?comp . }
+            }
+        """ .
+

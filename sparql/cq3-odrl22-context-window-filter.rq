@@ -1,0 +1,47 @@
+PREFIX agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+PREFIX ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+
+SELECT DISTINCT
+    ?slice
+    ?agent
+    ?entity
+    ?classification
+    ?decision
+WHERE {
+    ?policy a agt:ContextWindowPolicy ;
+            agt:governsContextSlice ?slice .
+    ?slice ctx:includesEntityInSlice ?entity .
+    ?entity agt:baseClassification ?classification .
+
+    ?agent a agt:AIAgent ;
+           ctx:hasRole ?role .
+    ?role agt:maxClearedClassification ?maxCls .
+
+    BIND (
+        EXISTS {
+            ?policy odrl:prohibition ?prohib .
+            ?prohib odrl:target ?entity .
+            FILTER (EXISTS { ?prohib odrl:assignee ?agent . } || EXISTS { ?prohib agt:appliesToAgentRole ?role . })
+        } AS ?isProhibited
+    )
+
+    BIND (
+        IF(?classification = agt:Public, 0,
+        IF(?classification = agt:OEM_Internal, 1,
+        IF(?classification = agt:CatenaX_BPN_Restricted, 2,
+        IF(?classification = agt:Tier3_TradeSecret, 3,
+        IF(?classification = agt:ExportControlled, 4, 99))))) AS ?entityRank
+    )
+    BIND (
+        IF(?maxCls = agt:Public, 0,
+        IF(?maxCls = agt:OEM_Internal, 1,
+        IF(?maxCls = agt:CatenaX_BPN_Restricted, 2,
+        IF(?maxCls = agt:Tier3_TradeSecret, 3,
+        IF(?maxCls = agt:ExportControlled, 4, -1))))) AS ?roleRank
+    )
+
+    FILTER (?agent = <http://neurozeljko.org/ontologies/automotive-ai/data#Agent_Homologation>)
+    BIND (IF(?isProhibited || ?entityRank > ?roleRank, "REDACT", "ALLOW") AS ?decision)
+}
+ORDER BY ?slice ?decision ?entity

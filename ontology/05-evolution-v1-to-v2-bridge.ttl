@@ -1,0 +1,393 @@
+@prefix : <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-33/> .
+@prefix oc: <http://neurozeljko.org/ontologies/ontoclean#> .
+@prefix agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix evo: <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skg: <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@base <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-33/> .
+
+<http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge> rdf:type owl:Ontology ;
+                                                                             owl:versionIRI <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge/1.0.0> ;
+                                                                             owl:imports <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding/1.0.0> ;
+                                                                             rdfs:comment "Non-destructive OWL 2 DL/RL-regular schema evolution module modeling version lineage, deprecation notices, compatibility statuses, and rename/split/merge migration rules linking v1 concepts to v2 replacements without OWL 2 punning."@en ;
+                                                                             rdfs:label "Schema Evolution, Deprecation & v1-to-v2 Migration Bridge Module"@en ;
+                                                                             owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#deprecatedSourceIRI
+evo:deprecatedSourceIRI rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#migrationRationale
+evo:migrationRationale rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#replacedByIRI
+evo:replacedByIRI rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#sparqlTransformHint
+evo:sparqlTransformHint rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#governedByMigrationRule
+evo:governedByMigrationRule rdf:type owl:ObjectProperty ;
+                            owl:inverseOf evo:resolvesDeprecation ;
+                            rdfs:domain evo:DeprecationNotice ;
+                            rdfs:range evo:MigrationRule .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#hasCompatibilityStatus
+evo:hasCompatibilityStatus rdf:type owl:ObjectProperty ,
+                                    owl:FunctionalProperty ;
+                           rdfs:range evo:BackwardCompatibilityStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#precedesVersion
+evo:precedesVersion rdf:type owl:ObjectProperty ;
+                    owl:inverseOf evo:supersedesVersion ;
+                    rdf:type owl:TransitiveProperty ;
+                    rdfs:domain evo:OntologyReleaseVersion ;
+                    rdfs:range evo:OntologyReleaseVersion .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#relatesToSKOSConcept
+evo:relatesToSKOSConcept rdf:type owl:ObjectProperty ;
+                         rdfs:domain evo:MigrationRule ;
+                         rdfs:range skos:Concept .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#resolvesDeprecation
+evo:resolvesDeprecation rdf:type owl:ObjectProperty ;
+                        rdfs:domain evo:MigrationRule ;
+                        rdfs:range evo:DeprecationNotice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#sourceVersion
+evo:sourceVersion rdf:type owl:ObjectProperty ;
+                  rdfs:range evo:OntologyReleaseVersion .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#supersedesVersion
+evo:supersedesVersion rdf:type owl:ObjectProperty ,
+                               owl:TransitiveProperty ;
+                      rdfs:domain evo:OntologyReleaseVersion ;
+                      rdfs:range evo:OntologyReleaseVersion .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#targetVersion
+evo:targetVersion rdf:type owl:ObjectProperty ;
+                  rdfs:range evo:OntologyReleaseVersion .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#changeTicketID
+evo:changeTicketID rdf:type owl:DatatypeProperty ;
+                   rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#isBreakingChange
+evo:isBreakingChange rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:range xsd:boolean .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#releaseDate
+evo:releaseDate rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain evo:OntologyReleaseVersion ;
+                rdfs:range xsd:dateTimeStamp .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#sunsetDate
+evo:sunsetDate rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain evo:DeprecationNotice ;
+               rdfs:range xsd:dateTimeStamp .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#versionTag
+evo:versionTag rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain evo:OntologyReleaseVersion ;
+               rdfs:range xsd:string .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#BackwardCompatibilityStatus
+evo:BackwardCompatibilityStatus rdf:type owl:Class ;
+                                rdfs:subClassOf bfo:BFO_0000031 ;
+                                oc:dependence "-D" ;
+                                oc:identity "+I" ;
+                                oc:rigidity "+R" ;
+                                oc:unity "+U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#ClassMergeRule
+evo:ClassMergeRule rdf:type owl:Class ;
+                   rdfs:subClassOf evo:MigrationRule .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#ClassSplitRule
+evo:ClassSplitRule rdf:type owl:Class ;
+                   rdfs:subClassOf evo:MigrationRule .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#DeprecationNotice
+evo:DeprecationNotice rdf:type owl:Class ;
+                      rdfs:subClassOf bfo:BFO_0000031 ;
+                      oc:dependence "+D" ;
+                      oc:identity "+I" ;
+                      oc:rigidity "+R" ;
+                      oc:unity "+U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#ExactRenameRule
+evo:ExactRenameRule rdf:type owl:Class ;
+                    rdfs:subClassOf evo:MigrationRule .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#MigrationRule
+evo:MigrationRule rdf:type owl:Class ;
+                  rdfs:subClassOf bfo:BFO_0000031 ;
+                  oc:dependence "+D" ;
+                  oc:identity "+I" ;
+                  oc:rigidity "+R" ;
+                  oc:unity "+U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#OntologyReleaseVersion
+evo:OntologyReleaseVersion rdf:type owl:Class ;
+                           rdfs:subClassOf bfo:BFO_0000031 ;
+                           oc:dependence "-D" ;
+                           oc:identity "+I" ;
+                           oc:rigidity "+R" ;
+                           oc:unity "+U" .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#BreakingRequiresMigration
+evo:BreakingRequiresMigration rdf:type owl:NamedIndividual ,
+                                       evo:BackwardCompatibilityStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#DepNotice_CoarseSafetyLevel_v1
+evo:DepNotice_CoarseSafetyLevel_v1 rdf:type owl:NamedIndividual ,
+                                            evo:DeprecationNotice ;
+                                   evo:governedByMigrationRule evo:Rule_Split_SafetyLevel_v1_to_v2 ;
+                                   evo:hasCompatibilityStatus evo:BreakingRequiresMigration ;
+                                   evo:sourceVersion evo:Release_v1_0_0 ;
+                                   evo:targetVersion evo:Release_v2_0_0 ;
+                                   evo:isBreakingChange "true"^^xsd:boolean ;
+                                   evo:sunsetDate "2028-01-01T23:59:59Z"^^xsd:dateTimeStamp .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#DepNotice_FragmentedBatteryCert_v1_1
+evo:DepNotice_FragmentedBatteryCert_v1_1 rdf:type owl:NamedIndividual ,
+                                                  evo:DeprecationNotice ;
+                                         evo:governedByMigrationRule evo:Rule_Merge_BatteryAuditEvidence_v1_to_v2 ;
+                                         evo:hasCompatibilityStatus evo:DeprecatedWithBridge ;
+                                         evo:sourceVersion evo:Release_v1_1_0 ;
+                                         evo:targetVersion evo:Release_v2_0_0 ;
+                                         evo:isBreakingChange "false"^^xsd:boolean ;
+                                         evo:sunsetDate "2028-12-31T23:59:59Z"^^xsd:dateTimeStamp .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#DepNotice_LegacyOTABlock_v1
+evo:DepNotice_LegacyOTABlock_v1 rdf:type owl:NamedIndividual ,
+                                         evo:DeprecationNotice ;
+                                evo:governedByMigrationRule evo:Rule_Rename_OTA_Block_v1_to_v2 ;
+                                evo:hasCompatibilityStatus evo:DeprecatedWithBridge ;
+                                evo:sourceVersion evo:Release_v1_0_0 ;
+                                evo:targetVersion evo:Release_v2_0_0 ;
+                                evo:isBreakingChange "false"^^xsd:boolean ;
+                                evo:sunsetDate "2028-06-30T23:59:59Z"^^xsd:dateTimeStamp .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#DeprecatedWithBridge
+evo:DeprecatedWithBridge rdf:type owl:NamedIndividual ,
+                                  evo:BackwardCompatibilityStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#FullyBackwardCompatible
+evo:FullyBackwardCompatible rdf:type owl:NamedIndividual ,
+                                     evo:BackwardCompatibilityStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Release_v1_0_0
+evo:Release_v1_0_0 rdf:type owl:NamedIndividual ,
+                            evo:OntologyReleaseVersion ;
+                   evo:releaseDate "2026-12-20T00:00:00Z"^^xsd:dateTimeStamp ;
+                   evo:versionTag "1.0.0" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Release_v1_1_0
+evo:Release_v1_1_0 rdf:type owl:NamedIndividual ,
+                            evo:OntologyReleaseVersion ;
+                   evo:supersedesVersion evo:Release_v1_0_0 ;
+                   evo:releaseDate "2027-03-15T00:00:00Z"^^xsd:dateTimeStamp ;
+                   evo:versionTag "1.1.0" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Release_v2_0_0
+evo:Release_v2_0_0 rdf:type owl:NamedIndividual ,
+                            evo:OntologyReleaseVersion ;
+                   evo:supersedesVersion evo:Release_v1_1_0 ;
+                   evo:releaseDate "2027-09-01T00:00:00Z"^^xsd:dateTimeStamp ;
+                   evo:versionTag "2.0.0" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Rule_Merge_BatteryAuditEvidence_v1_to_v2
+evo:Rule_Merge_BatteryAuditEvidence_v1_to_v2 rdf:type owl:NamedIndividual ,
+                                                      evo:ClassMergeRule ;
+                                             evo:hasCompatibilityStatus evo:DeprecatedWithBridge ;
+                                             evo:relatesToSKOSConcept skg:Concept_BatteryPassport ;
+                                             evo:sourceVersion evo:Release_v1_1_0 ;
+                                             evo:targetVersion evo:Release_v2_0_0 ;
+                                             evo:changeTicketID "CHG-AUTO-2027-003" ;
+                                             evo:isBreakingChange "false"^^xsd:boolean ;
+                                             evo:deprecatedSourceIRI auto:LegacyBatteryCertBundle ;
+                                             evo:migrationRationale "Consolidates separate battery audit certificates into unified Catena-X AAS Battery Passport submodel alignment."@en ;
+                                             evo:replacedByIRI skg:Ext_CatenaX_BatteryPass_AAS .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Rule_Rename_OTA_Block_v1_to_v2
+evo:Rule_Rename_OTA_Block_v1_to_v2 rdf:type owl:NamedIndividual ,
+                                            evo:ExactRenameRule ;
+                                   evo:hasCompatibilityStatus evo:DeprecatedWithBridge ;
+                                   evo:relatesToSKOSConcept skg:Concept_OTA_UpdateBlock ;
+                                   evo:sourceVersion evo:Release_v1_0_0 ;
+                                   evo:targetVersion evo:Release_v2_0_0 ;
+                                   evo:changeTicketID "CHG-AUTO-2027-001" ;
+                                   evo:isBreakingChange "false"^^xsd:boolean ;
+                                   evo:deprecatedSourceIRI auto:BlockOTA_ReHomologationRequired ;
+                                   evo:migrationRationale "Aligns v1 OTA block identifier with explicit UN R156 RXSWIN terminology."@en ;
+                                   evo:replacedByIRI auto:UNR156_RXSWIN_UpdateBlock ;
+                                   evo:sparqlTransformHint "CONSTRUCT { ?s ?p auto:UNR156_RXSWIN_UpdateBlock } WHERE { ?s ?p auto:BlockOTA_ReHomologationRequired }" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#Rule_Split_SafetyLevel_v1_to_v2
+evo:Rule_Split_SafetyLevel_v1_to_v2 rdf:type owl:NamedIndividual ,
+                                             evo:ClassSplitRule ;
+                                    evo:hasCompatibilityStatus evo:BreakingRequiresMigration ;
+                                    evo:relatesToSKOSConcept skg:Concept_ASIL_D ;
+                                    evo:sourceVersion evo:Release_v1_0_0 ;
+                                    evo:targetVersion evo:Release_v2_0_0 ;
+                                    evo:changeTicketID "CHG-AUTO-2027-002" ;
+                                    evo:isBreakingChange "true"^^xsd:boolean ;
+                                    evo:deprecatedSourceIRI auto:CoarseSafetyLevel ;
+                                    evo:migrationRationale "Splits coarse v1 safety rating into explicit ISO 26262 ASIL grades and SOTIF triggering condition classes."@en ;
+                                    evo:replacedByIRI auto:ASIL_D ;
+                                    evo:sparqlTransformHint "Requires manual/SHACL review before splitting legacy records into ASIL_A–ASIL_D vs. SOTIF classes." .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_UNR155_CSMS_Audit
+skg:Ext_UNR155_CSMS_Audit rdf:type evo:BackwardCompatibilityStatus .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( evo:BackwardCompatibilityStatus
+                evo:DeprecationNotice
+                evo:MigrationRule
+                evo:OntologyReleaseVersion
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( evo:ClassMergeRule
+                evo:ClassSplitRule
+                evo:ExactRenameRule
+              )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( evo:BreakingRequiresMigration
+                        evo:DeprecatedWithBridge
+                        evo:FullyBackwardCompatible
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( evo:DepNotice_CoarseSafetyLevel_v1
+                        evo:DepNotice_FragmentedBatteryCert_v1_1
+                        evo:DepNotice_LegacyOTABlock_v1
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( evo:Release_v1_0_0
+                        evo:Release_v1_1_0
+                        evo:Release_v2_0_0
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( evo:Rule_Merge_BatteryAuditEvidence_v1_to_v2
+                        evo:Rule_Rename_OTA_Block_v1_to_v2
+                        evo:Rule_Split_SafetyLevel_v1_to_v2
+                      )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
+
+# legacy-v1-deprecation-stubs
+<http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#CoarseSafetyLevel>
+    a <http://www.w3.org/2002/07/owl#Class> ;
+    <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://spec.industrialontologies.org/ontology/core/Core/InformationContentEntity> ;
+    <http://www.w3.org/2000/01/rdf-schema#label> "Coarse Safety Level (Deprecated v1)"@en ;
+    <http://www.w3.org/2002/07/owl#deprecated> true ;
+    <http://purl.org/dc/terms/isReplacedBy> <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ASILLevel> ;
+    <http://www.w3.org/2004/02/skos/core#changeNote> "Split in v2.0.0 into ISO 26262 ASILLevel and SOTIFValidationReport (CHG-AUTO-2027-002)."@en .
+
+<http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#LegacyBatteryCertBundle>
+    a <http://www.w3.org/2002/07/owl#Class> ;
+    <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://spec.industrialontologies.org/ontology/core/Core/InformationContentEntity> ;
+    <http://www.w3.org/2000/01/rdf-schema#label> "Legacy Battery Certificate Bundle (Deprecated v1.1)"@en ;
+    <http://www.w3.org/2002/07/owl#deprecated> true ;
+    <http://purl.org/dc/terms/isReplacedBy> <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BatteryPassport> ;
+    <http://www.w3.org/2004/02/skos/core#changeNote> "Merged in v2.0.0 into BatteryPassport / Catena-X AAS submodel alignment (CHG-AUTO-2027-003)."@en .
+
+<http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#UNR156_RXSWIN_UpdateBlock>
+    a <http://www.w3.org/2002/07/owl#NamedIndividual> ,
+      <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#ComplianceGateDecision> ;
+    <http://www.w3.org/2000/01/rdf-schema#label> "UN R156 RXSWIN Update Block (v2)"@en ;
+    <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#introducedInVersion> "2.0.0" .
+
+<http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#BlockOTA_ReHomologationRequired>
+    <http://www.w3.org/2002/07/owl#deprecated> true ;
+    <http://purl.org/dc/terms/isReplacedBy> <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#UNR156_RXSWIN_UpdateBlock> ;
+    <http://www.w3.org/2004/02/skos/core#changeNote> "Renamed in v2.0.0 to UNR156_RXSWIN_UpdateBlock; kept active via bridge rule CHG-AUTO-2027-001."@en .

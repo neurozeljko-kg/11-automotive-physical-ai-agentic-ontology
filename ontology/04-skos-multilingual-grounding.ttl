@@ -1,0 +1,540 @@
+@prefix : <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-30/> .
+@prefix oc: <http://neurozeljko.org/ontologies/ontoclean#> .
+@prefix agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skg: <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-30/> .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding> rdf:type owl:Ontology ;
+                                                                               owl:versionIRI <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding/1.0.0> ;
+                                                                               owl:imports <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control/1.0.0> ;
+                                                                               rdfs:comment "Multilingual (en/de/sr) SKOS concept schemes, lexical labels, hidden recall labels, external standard alignments (ISO 26262, SOTIF, UN R155/R156, EU Battery Passport, Catena-X), and grounding bridges to controlled OWL individuals and classes without OWL 2 punning."@en ;
+                                                                               rdfs:label "SKOS Multilingual Grounding & External Standard Alignment Module"@en ;
+                                                                               owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#groundsOntologyClass
+skg:groundsOntologyClass rdf:type owl:AnnotationProperty .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#sourceStandardRef
+skg:sourceStandardRef rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#altLabel
+skos:altLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#changeNote
+skos:changeNote rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#definition
+skos:definition rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#hiddenLabel
+skos:hiddenLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#scopeNote
+skos:scopeNote rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#groundsControlledValue
+skg:groundsControlledValue rdf:type owl:ObjectProperty ;
+                           rdfs:domain skos:Concept ;
+                           rdfs:range bfo:BFO_0000031 .
+
+
+###  http://www.w3.org/2004/02/skos/core#broadMatch
+skos:broadMatch rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf skos:broader ,
+                                   skos:mappingRelation ;
+                owl:inverseOf skos:narrowMatch ;
+                rdfs:domain skos:Concept ;
+                rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#broader
+skos:broader rdf:type owl:ObjectProperty ;
+             rdfs:subPropertyOf skos:broaderTransitive ;
+             owl:inverseOf skos:narrower ;
+             rdfs:domain skos:Concept ;
+             rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#broaderTransitive
+skos:broaderTransitive rdf:type owl:ObjectProperty ;
+                       rdfs:subPropertyOf skos:semanticRelation ;
+                       owl:inverseOf skos:narrowerTransitive ;
+                       rdf:type owl:TransitiveProperty ;
+                       rdfs:domain skos:Concept ;
+                       rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#closeMatch
+skos:closeMatch rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf skos:mappingRelation ;
+                rdf:type owl:SymmetricProperty ;
+                rdfs:domain skos:Concept ;
+                rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#exactMatch
+skos:exactMatch rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf skos:closeMatch ;
+                rdf:type owl:SymmetricProperty ,
+                         owl:TransitiveProperty ;
+                rdfs:domain skos:Concept ;
+                rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#hasTopConcept
+skos:hasTopConcept rdf:type owl:ObjectProperty ;
+                   owl:inverseOf skos:topConceptOf ;
+                   rdfs:domain skos:ConceptScheme ;
+                   rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#inScheme
+skos:inScheme rdf:type owl:ObjectProperty ;
+              rdfs:range skos:ConceptScheme .
+
+
+###  http://www.w3.org/2004/02/skos/core#mappingRelation
+skos:mappingRelation rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf skos:semanticRelation ;
+                     rdfs:domain skos:Concept ;
+                     rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#member
+skos:member rdf:type owl:ObjectProperty ;
+            rdfs:domain skos:Collection .
+
+
+###  http://www.w3.org/2004/02/skos/core#narrowMatch
+skos:narrowMatch rdf:type owl:ObjectProperty ;
+                 rdfs:subPropertyOf skos:mappingRelation ,
+                                    skos:narrower ;
+                 rdfs:domain skos:Concept ;
+                 rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#narrower
+skos:narrower rdf:type owl:ObjectProperty ;
+              rdfs:subPropertyOf skos:narrowerTransitive ;
+              rdfs:domain skos:Concept ;
+              rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#narrowerTransitive
+skos:narrowerTransitive rdf:type owl:ObjectProperty ;
+                        rdfs:subPropertyOf skos:semanticRelation ;
+                        rdf:type owl:TransitiveProperty ;
+                        rdfs:domain skos:Concept ;
+                        rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#related
+skos:related rdf:type owl:ObjectProperty ;
+             rdfs:subPropertyOf skos:semanticRelation ;
+             rdf:type owl:SymmetricProperty ;
+             rdfs:domain skos:Concept ;
+             rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#relatedMatch
+skos:relatedMatch rdf:type owl:ObjectProperty ;
+                  rdfs:subPropertyOf skos:mappingRelation ,
+                                     skos:related ;
+                  rdf:type owl:SymmetricProperty ;
+                  rdfs:domain skos:Concept ;
+                  rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#semanticRelation
+skos:semanticRelation rdf:type owl:ObjectProperty ;
+                      rdfs:domain skos:Concept ;
+                      rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#topConceptOf
+skos:topConceptOf rdf:type owl:ObjectProperty ;
+                  rdfs:subPropertyOf skos:inScheme ;
+                  rdfs:domain skos:Concept ;
+                  rdfs:range skos:ConceptScheme .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#requiredLangTags
+skg:requiredLangTags rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain skos:ConceptScheme ;
+                     rdfs:range xsd:string .
+
+
+###  http://www.w3.org/2004/02/skos/core#notation
+skos:notation rdf:type owl:DatatypeProperty ;
+              rdfs:domain skos:Concept ;
+              rdfs:range xsd:string .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#ExternalStandardScheme
+skg:ExternalStandardScheme rdf:type owl:Class ;
+                           rdfs:subClassOf skos:ConceptScheme .
+
+
+###  http://www.w3.org/2004/02/skos/core#Collection
+skos:Collection rdf:type owl:Class ;
+                rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://www.w3.org/2004/02/skos/core#Concept
+skos:Concept rdf:type owl:Class ;
+             rdfs:subClassOf bfo:BFO_0000031 ;
+             oc:dependence "+D" ;
+             oc:identity "+I" ;
+             oc:rigidity "+R" ;
+             oc:unity "-U" .
+
+
+###  http://www.w3.org/2004/02/skos/core#ConceptScheme
+skos:ConceptScheme rdf:type owl:Class ;
+                   rdfs:subClassOf bfo:BFO_0000031 ;
+                   oc:dependence "-D" ;
+                   oc:identity "+I" ;
+                   oc:rigidity "+R" ;
+                   oc:unity "+U" .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#AutoPhysicalAIScheme
+skg:AutoPhysicalAIScheme rdf:type owl:NamedIndividual ,
+                                  skos:ConceptScheme ;
+                         skg:requiredLangTags "en,de,sr,fr,it,cs" ;
+                         skos:prefLabel "Automotive Physical AI Internal Vocabulary"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#CatenaX_BatteryPassScheme
+skg:CatenaX_BatteryPassScheme rdf:type owl:NamedIndividual ,
+                                       skg:ExternalStandardScheme ;
+                              skg:requiredLangTags "en" ;
+                              skos:prefLabel "Catena-X AAS & EU Battery Passport Scheme"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Collection_AgenticGovernanceCritical
+skg:Collection_AgenticGovernanceCritical rdf:type owl:NamedIndividual ,
+                                                  skos:Collection ;
+                                         skos:member skg:Concept_ASIL_D ,
+                                                     skg:Concept_ExportControlledData ,
+                                                     skg:Concept_OTA_UpdateBlock ,
+                                                     skg:Concept_ThirdPartyAuditedEvidence ;
+                                         skos:prefLabel "Safety- & Security-Critical Concepts for Agentic Governance"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ASIL_D
+skg:Concept_ASIL_D rdf:type owl:NamedIndividual ,
+                            skos:Concept ;
+                   skg:groundsControlledValue auto:ASIL_D ;
+                   skos:broadMatch skg:Ext_ISO26262_SafetyIntegrity ;
+                   skos:broader skg:Concept_SafetyAndCompliance ;
+                   skos:exactMatch skg:Ext_ISO26262_ASIL_D ;
+                   skos:inScheme skg:AutoPhysicalAIScheme ;
+                   skos:notation "ASIL-D" ;
+                   skg:sourceStandardRef "ISO 26262" ;
+                   skos:altLabel "Automotive Safety Integrity Level D"@en ,
+                                 "Höchste Sicherheitsanforderungsstufe"@de ,
+                                 "najviši nivo integriteta bezbednosti"@sr ;
+                   skos:definition "Highest automotive risk classification defined by ISO 26262 for safety-critical E/E systems."@en ;
+                   skos:hiddenLabel "ASIL-4"@en ,
+                                    "ASIL4"@en ,
+                                    "azil d"@sr ;
+                   skos:prefLabel "ASIL D"@de ,
+                                  "ASIL D"@en ,
+                                  "ASIL D"@sr ;
+                   skos:scopeNote "Grounds ASIL_D; do not confuse with ASIL QM."@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_BatteryPassport
+skg:Concept_BatteryPassport rdf:type owl:NamedIndividual ,
+                                     skos:Concept ;
+                            skos:exactMatch skg:Ext_CatenaX_BatteryPass_AAS ;
+                            skos:topConceptOf skg:AutoPhysicalAIScheme ;
+                            skos:notation "EUBP-2023-1542" ;
+                            skg:sourceStandardRef "Reg. (EU) 2023/1542" ;
+                            skos:altLabel "Batteriepass"@de ,
+                                          "EU Battery Pass"@en ,
+                                          "pasoš za EV bateriju"@sr ;
+                            skos:hiddenLabel "Bateriepass"@de ,
+                                             "baterijski pasos"@sr ,
+                                             "batery passport"@en ;
+                            skos:prefLabel "Digital Battery Passport"@en ,
+                                           "Digitaler Batteriepass"@de ,
+                                           "Digitalni pasoš baterije"@sr .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ExportControlledData
+skg:Concept_ExportControlledData rdf:type owl:NamedIndividual ,
+                                          skos:Concept ;
+                                 skg:groundsControlledValue agt:ExportControlled ;
+                                 skos:topConceptOf skg:AutoPhysicalAIScheme ;
+                                 skos:altLabel "Dual-Use Data"@en ,
+                                               "Dual-Use-Daten"@de ,
+                                               "podaci dvostruke namene"@sr ;
+                                 skos:hiddenLabel "ausfuhrkontrolle"@de ,
+                                                  "export ctrl"@en ;
+                                 skos:prefLabel "Export-Controlled Information"@en ,
+                                                "Exportkontrollierte Information"@de ,
+                                                "Informacije pod izvoznom kontrolom"@sr .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_HomologationHold
+skg:Concept_HomologationHold rdf:type owl:NamedIndividual ,
+                                      skos:Concept ;
+                             skg:groundsControlledValue auto:HoldHomologation ;
+                             skos:broader skg:Concept_SafetyAndCompliance ;
+                             skos:inScheme skg:AutoPhysicalAIScheme ;
+                             skos:related skg:Concept_OTA_UpdateBlock ;
+                             skos:altLabel "Type Approval Hold"@en ,
+                                           "Typgenehmigungssperre"@de ,
+                                           "obustava tipskog odobrenja"@sr ;
+                             skos:hiddenLabel "homologacija stop"@sr ,
+                                              "homologation stop"@en ;
+                             skos:prefLabel "Homologation Hold"@en ,
+                                            "Homologationsstopp"@de ,
+                                            "Zadržavanje homologacije"@sr .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_OTA_UpdateBlock
+skg:Concept_OTA_UpdateBlock rdf:type owl:NamedIndividual ,
+                                     skos:Concept ;
+                            skg:groundsControlledValue auto:BlockOTA_ReHomologationRequired ;
+                            skos:broader skg:Concept_SafetyAndCompliance ;
+                            skos:closeMatch skg:Ext_UNR156_RXSWIN_Update ;
+                            skos:inScheme skg:AutoPhysicalAIScheme ;
+                            skos:notation "UNR156-BLOCK-REHOM" ;
+                            skg:sourceStandardRef "UN R156" ;
+                            skos:altLabel "Software-Update-Stopp"@de ,
+                                          "zabrana OTA ažuriranja"@sr ,
+                                          "RXSWIN Change Hold" ;
+                            skos:hiddenLabel "Rehomologierungspflicht"@de ,
+                                             "ota blok"@sr ,
+                                             "otablock"@en ;
+                            skos:prefLabel "Blokada OTA ažuriranja (potrebna rehomologacija)"@sr ,
+                                           "OTA Update Block (Re-Homologation Required)"@en ,
+                                           "OTA-Update-Sperre (Neuhomologation erforderlich)"@de .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_SafetyAndCompliance
+skg:Concept_SafetyAndCompliance rdf:type owl:NamedIndividual ,
+                                         skos:Concept ;
+                                skos:topConceptOf skg:AutoPhysicalAIScheme ;
+                                skos:altLabel "Functional Safety & Compliance"@en ,
+                                              "bezbednosna usklađenost"@sr ;
+                                skos:prefLabel "Bezbednost i regulatorna usklađenost"@sr ,
+                                               "Safety and Regulatory Compliance"@en ,
+                                               "Sicherheit und regulatorische Konformität"@de .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ThirdPartyAuditedEvidence
+skg:Concept_ThirdPartyAuditedEvidence rdf:type owl:NamedIndividual ,
+                                               skos:Concept ;
+                                      skg:groundsControlledValue agt:Tier_ThirdPartyAudited ;
+                                      skos:broader skg:Concept_SafetyAndCompliance ;
+                                      skos:inScheme skg:AutoPhysicalAIScheme ;
+                                      skos:relatedMatch skg:Ext_UNR155_CSMS_Audit ;
+                                      skos:altLabel "Independent Assessment Evidence"@en ,
+                                                    "Unabhängiges Prüfgutachten"@de ,
+                                                    "nezavisna revizija"@sr ;
+                                      skos:hiddenLabel "3rd party audit"@en ,
+                                                       "eksterni audit"@sr ;
+                                      skos:prefLabel "Dokaz verifikovan od treće strane"@sr ,
+                                                     "Durch Dritte geprüfter Nachweis"@de ,
+                                                     "Third-Party Audited Evidence"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_Vehicle
+skg:Concept_Vehicle rdf:type owl:NamedIndividual ,
+                             skos:Concept ;
+                    skos:topConceptOf skg:AutoPhysicalAIScheme ;
+                    skg:groundsOntologyClass auto:Vehicle ;
+                    skos:altLabel "Kraftfahrzeug"@de ,
+                                  "Motor Vehicle"@en ,
+                                  "automobil"@sr ;
+                    skos:hiddenLabel "Fahzeug"@de ,
+                                     "autombil"@sr ,
+                                     "vehicel"@en ;
+                    skos:prefLabel "Fahrzeug"@de ,
+                                   "Vehicle"@en ,
+                                   "Vozilo"@sr .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_CatenaX_BatteryPass_AAS
+skg:Ext_CatenaX_BatteryPass_AAS rdf:type owl:NamedIndividual ,
+                                         skos:Concept ;
+                                skos:inScheme skg:CatenaX_BatteryPassScheme ;
+                                skos:notation "CX-AAS-EUBP" ;
+                                skg:sourceStandardRef "Reg. (EU) 2023/1542 / Catena-X AAS" ;
+                                skos:prefLabel "Catena-X Digital Battery Passport AAS Submodel"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_ISO26262_ASIL_D
+skg:Ext_ISO26262_ASIL_D rdf:type owl:NamedIndividual ,
+                                 skos:Concept ;
+                        skos:inScheme skg:ISO26262Scheme ;
+                        skos:notation "ISO26262-ASIL-D" ;
+                        skg:sourceStandardRef "ISO 26262" ;
+                        skos:prefLabel "ISO 26262 ASIL D"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_ISO26262_SafetyIntegrity
+skg:Ext_ISO26262_SafetyIntegrity rdf:type owl:NamedIndividual ,
+                                          skos:Concept ;
+                                 skos:inScheme skg:ISO26262Scheme ;
+                                 skos:notation "ISO26262-ASIL-FAMILY" ;
+                                 skg:sourceStandardRef "ISO 26262" ;
+                                 skos:prefLabel "ISO 26262 Safety Integrity Classification"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_UNR155_CSMS_Audit
+skg:Ext_UNR155_CSMS_Audit rdf:type owl:NamedIndividual ,
+                                   skos:Concept ;
+                          skos:inScheme skg:UNR155_R156Scheme ;
+                          skos:notation "UN-R155-CSMS" ;
+                          skg:sourceStandardRef "UN R155" ;
+                          skos:prefLabel "UN R155 CSMS Independent Assessment"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Ext_UNR156_RXSWIN_Update
+skg:Ext_UNR156_RXSWIN_Update rdf:type owl:NamedIndividual ,
+                                      skos:Concept ;
+                             skos:inScheme skg:UNR155_R156Scheme ;
+                             skos:notation "UN-R156-RXSWIN" ;
+                             skg:sourceStandardRef "UN R156" ;
+                             skos:prefLabel "UN R156 RXSWIN Type-Approval Software Update"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#ISO26262Scheme
+skg:ISO26262Scheme rdf:type owl:NamedIndividual ,
+                            skg:ExternalStandardScheme ;
+                   skg:requiredLangTags "en" ;
+                   skos:prefLabel "ISO 26262 Functional Safety Concept Scheme"@en .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#UNR155_R156Scheme
+skg:UNR155_R156Scheme rdf:type owl:NamedIndividual ,
+                               skg:ExternalStandardScheme ;
+                      skg:requiredLangTags "en" ;
+                      skos:prefLabel "UN R155 / UN R156 Regulatory Concept Scheme"@en .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( skos:Collection
+                skos:Concept
+                skos:ConceptScheme
+              )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( skg:AutoPhysicalAIScheme
+                        skg:CatenaX_BatteryPassScheme
+                        skg:ISO26262Scheme
+                        skg:UNR155_R156Scheme
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( skg:Concept_ASIL_D
+                        skg:Concept_BatteryPassport
+                        skg:Concept_ExportControlledData
+                        skg:Concept_HomologationHold
+                        skg:Concept_OTA_UpdateBlock
+                        skg:Concept_SafetyAndCompliance
+                        skg:Concept_ThirdPartyAuditedEvidence
+                        skg:Concept_Vehicle
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( skg:Ext_CatenaX_BatteryPass_AAS
+                        skg:Ext_ISO26262_ASIL_D
+                        skg:Ext_ISO26262_SafetyIntegrity
+                        skg:Ext_UNR155_CSMS_Audit
+                        skg:Ext_UNR156_RXSWIN_Update
+                      )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
+
+# multilingual-eu-extension
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_Vehicle>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Véhicule"@fr , "Veicolo"@it , "Vozidlo"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Véhicule électrique à batterie"@fr , "Veicolo elettrico a batteria"@it , "Bateriové elektrické vozidlo"@cs .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_SafetyAndCompliance>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Sécurité et conformité réglementaire"@fr , "Sicurezza e conformità normativa"@it , "Bezpečnost a regulatorní shoda"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Sûreté de fonctionnement"@fr , "Sicurezza funzionale"@it , "Funkční bezpečnost"@cs .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_BatteryPassport>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Passeport batterie"@fr , "Passaporto della batteria"@it , "Bateriový pas"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Pack batterie haute tension"@fr , "Batteria di trazione"@it , "Trakční baterie"@cs , "Hochvoltspeicher"@de .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ExportControlledData>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Données soumises au contrôle des exportations"@fr , "Dati soggetti a controllo delle esportazioni"@it , "Údaje podléhající kontrole vývozu"@cs ;
+    <http://www.w3.org/2004/02/skos/core#notation> "EXPORT-CTRL" .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ASIL_D>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "ASIL D"@fr , "ASIL D"@it , "ASIL D"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Niveau d'intégrité de sécurité automobile D"@fr , "Livello di integrità della sicurezza automobilistica D"@it , "Nejvyšší úroveň integrity bezpečnosti D"@cs .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_HomologationHold>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Blocage d'homologation"@fr , "Blocco omologazione"@it , "Pozastavení homologace"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Suspension de réception par type"@fr , "Fermo rilascio UE"@it , "Zadržení schválení typu"@cs .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_OTA_UpdateBlock>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Blocage mise à jour OTA (ré-homologation requise)"@fr , "Blocco aggiornamento OTA (ri-omologazione richiesta)"@it , "Blokace aktualizace OTA (nutná rehomologace)"@cs ;
+    <http://www.w3.org/2004/02/skos/core#altLabel> "Rückruf / OTA-Sperre"@de , "Blocage RXSWIN UN R156"@fr , "Blocco RXSWIN UN R156"@it , "Blokace RXSWIN UN R156"@cs .
+
+<http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#Concept_ThirdPartyAuditedEvidence>
+    <http://www.w3.org/2004/02/skos/core#prefLabel> "Preuve auditée par un tiers"@fr , "Evidenza verificata da terza parte"@it , "Důkaz ověřený třetí stranou"@cs ;
+    <http://www.w3.org/2004/02/skos/core#notation> "EVID-3P-AUDITED" .

@@ -1,0 +1,798 @@
+@prefix data:    <http://neurozeljko.org/ontologies/automotive-ai/data#> .
+@prefix ctx:     <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix auto:    <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix agt:     <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix skg:     <http://neurozeljko.org/ontologies/automotive-ai/skos-multilingual-grounding#> .
+@prefix evo:     <http://neurozeljko.org/ontologies/automotive-ai/evolution-v1-to-v2-bridge#> .
+@prefix bfo:     <http://purl.obolibrary.org/obo/> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/core/Core/> .
+@prefix cx:      <https://w3id.org/catenax/ontology/core#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix odrl:    <http://www.w3.org/ns/odrl/2/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Organizations, BPNL identifiers, plants, lines
+
+data:OEM_BavariaEV
+    a auto:OEMOrganization ;
+    rdfs:label "BavariaEV AG"@en ;
+    auto:bpnCode "BPNL00000000OEM1" ;
+    ctx:hasRole data:Role_OEM_Participant .
+
+data:Supplier_Inverter_T1
+    a auto:SupplierOrganization ;
+    rdfs:label "AlpinePower Electronics GmbH (Tier-1)"@en ;
+    auto:bpnCode "BPNL00000000T1AA" ;
+    ctx:hasRole data:Role_Tier1_Inverter .
+
+data:Supplier_CellPack_T2
+    a auto:SupplierOrganization ;
+    rdfs:label "DanubeCell Modules GmbH (Tier-2)"@en ;
+    auto:bpnCode "BPNL00000000T2BB" ;
+    ctx:hasRole data:Role_Tier2_Cells .
+
+data:Supplier_SiC_T3
+    a auto:SupplierOrganization ;
+    rdfs:label "NordSemiconductor SiC AG (Tier-3)"@en ;
+    auto:bpnCode "BPNL00000000T3CC" ;
+    ctx:hasRole data:Role_Tier3_SiC .
+
+data:RegAuth_KBA
+    a auto:RegulatoryAuthority ;
+    rdfs:label "Type Approval Authority (KBA-equivalent)"@en ;
+    auto:bpnCode "BPNL00000000REG1" .
+
+data:Role_OEM_Participant  a auto:DataSpaceParticipantRole .
+data:Role_Tier1_Inverter   a auto:Tier1SupplierRole .
+data:Role_Tier2_Cells      a auto:Tier2SupplierRole .
+data:Role_Tier3_SiC        a auto:Tier3SupplierRole .
+
+data:Plant_Munich
+    a auto:ProductionPlant ;
+    rdfs:label "Munich Main Plant"@en ;
+    auto:operatedByOEM data:OEM_BavariaEV ;
+    auto:hasProductionLine data:Line_MUC_GA1 .
+
+data:Plant_Dingolfing
+    a auto:ProductionPlant ;
+    rdfs:label "Dingolfing E-Drive Plant"@en ;
+    auto:operatedByOEM data:OEM_BavariaEV ;
+    auto:hasProductionLine data:Line_DGF_ED2 .
+
+data:Plant_Ingolstadt
+    a auto:ProductionPlant ;
+    rdfs:label "Ingolstadt Assembly Plant"@en ;
+    auto:operatedByOEM data:OEM_BavariaEV ;
+    auto:hasProductionLine data:Line_ING_GA3 .
+
+data:Plant_BerlinBrandenburg
+    a auto:ProductionPlant ;
+    rdfs:label "Berlin-Brandenburg Battery & Vehicle Plant"@en ;
+    auto:operatedByOEM data:OEM_BavariaEV ;
+    auto:hasProductionLine data:Line_BER_BAT1 .
+
+data:Line_MUC_GA1
+    a auto:ProductionLine ;
+    rdfs:label "MUC General Assembly 1"@en ;
+    auto:lineDowntimeCostEurPerMin "14500.00"^^xsd:decimal .
+
+data:Line_DGF_ED2
+    a auto:ProductionLine ;
+    rdfs:label "DGF E-Drive Integration Line 2"@en ;
+    auto:lineDowntimeCostEurPerMin "11200.00"^^xsd:decimal .
+
+data:Line_ING_GA3
+    a auto:ProductionLine ;
+    rdfs:label "ING Final Assembly 3"@en ;
+    auto:lineDowntimeCostEurPerMin "12800.00"^^xsd:decimal .
+
+data:Line_BER_BAT1
+    a auto:ProductionLine ;
+    rdfs:label "BER High-Voltage Pack Line 1"@en ;
+    auto:lineDowntimeCostEurPerMin "16000.00"^^xsd:decimal .
+
+# Multi-tier batches, defect alert, CVE
+
+data:Batch_T3_SiC_2026Q4
+    a auto:ComponentBatch ;
+    auto:batchCode "BATCH-T3-SIC-2026Q4" ;
+    auto:suppliedBy data:Supplier_SiC_T3 ;
+    auto:hasBatchDefect data:Defect_SiC_ThermalCrack ;
+    auto:hasBatchCVE data:CVE_2026_48102 .
+
+data:Batch_T2_Cell_2026Q4
+    a auto:ComponentBatch ;
+    auto:batchCode "BATCH-T2-CELL-2026Q4" ;
+    auto:suppliedBy data:Supplier_CellPack_T2 .
+
+data:Batch_T1_Inv_2026W49
+    a auto:ComponentBatch ;
+    auto:batchCode "BATCH-T1-INV-2026W49" ;
+    auto:suppliedBy data:Supplier_Inverter_T1 ;
+    auto:upstreamBatch data:Batch_T3_SiC_2026Q4 .
+
+data:Defect_SiC_ThermalCrack
+    a auto:QualityDefectAlert ;
+    rdfs:label "SiC gate-oxide thermal cracking under sustained high-load braking"@en ;
+    auto:estimatedRecallCostEurPerVin "1850.00"^^xsd:decimal .
+
+data:CVE_2026_48102
+    a auto:CyberVulnerabilityCVE ;
+    auto:cveId "CVE-2026-48102" ;
+    auto:cvssScore "8.6"^^xsd:decimal .
+
+# Software packages and RXSWIN records
+
+data:RXSWIN_INV_4_1
+    a auto:RXSWINRecord ;
+    auto:rxswinCode "R156-BEV-INV-0041" .
+
+data:RXSWIN_INV_4_2
+    a auto:RXSWINRecord ;
+    auto:rxswinCode "R156-BEV-INV-0042" .
+
+data:SW_INV_4_1_0
+    a auto:SoftwarePackage ;
+    rdfs:label "Inverter Control Firmware 4.1.0"@en ;
+    auto:hasRXSWIN data:RXSWIN_INV_4_1 ;
+    auto:hasASILLevel auto:ASIL_D .
+
+data:SW_INV_4_2_1
+    a auto:SoftwarePackage ;
+    rdfs:label "Inverter Control Firmware 4.2.1 (thermal derating hotfix)"@en ;
+    auto:hasRXSWIN data:RXSWIN_INV_4_2 ;
+    auto:hasASILLevel auto:ASIL_D ;
+    auto:hasSoftwareCVE data:CVE_2026_48102 .
+
+# Verification evidence
+
+data:Evidence_ISO26262_Case_01
+    a auto:ISO26262SafetyCase ;
+    rdfs:label "ISO 26262 Part 4 Safety Case — SiC Inverter ASIL-D"@en .
+
+data:Evidence_SOTIF_Report_01
+    a auto:SOTIFValidationReport ;
+    rdfs:label "ISO 21448 SOTIF Black-Ice VRU Validation Report"@en .
+
+data:Evidence_CSMS_Audit_01
+    a auto:UNR155CSMSAssessment ;
+    rdfs:label "UN R155 CSMS Third-Party Audit (2026)"@en .
+
+# Vehicles, hardware components, 4D bitemporal BOMs
+
+data:VIN_001
+    a auto:BatteryElectricVehicle , auto:RecallCandidateVehicle ;
+    auto:vinCode "WBA11EV2026000001" ;
+    auto:manufacturedAtPlant data:Plant_Munich ;
+    auto:hasDeploymentMode auto:ShadowMode ;
+    auto:hasBOMConfiguration data:BOM_Designed_V1 , data:BOM_Built_VIN001 , data:BOM_Maintained_VIN001 , data:BOM_Operated_VIN001 ;
+    ctx:hasPart data:Pack_VIN001 , data:Inverter_VIN001 , data:ECU_ADAS_VIN001 , data:SensorSuite_VIN001 .
+
+data:VIN_002
+    a auto:BatteryElectricVehicle ;
+    auto:vinCode "WBA11EV2026000002" ;
+    auto:manufacturedAtPlant data:Plant_Dingolfing ;
+    auto:hasDeploymentMode auto:ProductionFleet ;
+    auto:hasBOMConfiguration data:BOM_Designed_V1 , data:BOM_Built_VIN002 ;
+    ctx:hasPart data:Pack_VIN002 , data:Inverter_VIN002 .
+
+data:VIN_003
+    a auto:BatteryElectricVehicle ;
+    auto:vinCode "WBA11EV2026000003" ;
+    auto:manufacturedAtPlant data:Plant_BerlinBrandenburg ;
+    auto:hasDeploymentMode auto:ProductionFleet ;
+    ctx:hasPart data:Pack_VIN003 .
+
+data:Pack_VIN001
+    a auto:TractionBatteryPack ;
+    auto:partNumber "HV-PACK-95KWH-V2" ;
+    auto:serialNumber "BAT-SER-0001" ;
+    auto:hasSubComponent data:CellMod_VIN001_A ;
+    auto:hasBatteryPassport data:BatteryPassport_VIN001 ;
+    auto:hasAssetTwin data:Twin_BatteryPack_VIN001 .
+
+data:CellMod_VIN001_A
+    a auto:BatteryCellModule ;
+    auto:partNumber "CELL-MOD-NMC811-A" ;
+    auto:serialNumber "CMOD-SER-0001A" ;
+    auto:producedFromBatch data:Batch_T2_Cell_2026Q4 ;
+    auto:isSubComponentOf data:Pack_VIN001 .
+
+data:Inverter_VIN001
+    a auto:PowerInverter ;
+    auto:partNumber "INV-SIC-800V-R2" ;
+    auto:serialNumber "INV-SER-0001" ;
+    auto:producedFromBatch data:Batch_T1_Inv_2026W49 ;
+    auto:affectedByBatch data:Batch_T3_SiC_2026Q4 ;
+    auto:exposedToDefect data:Defect_SiC_ThermalCrack ;
+    auto:exposedToCVE data:CVE_2026_48102 ;
+    auto:hasASILLevel auto:ASIL_D ;
+    auto:runsSoftware data:SW_INV_4_1_0 ;
+    auto:hasSubComponent data:SiC_Die_VIN001 .
+
+data:SiC_Die_VIN001
+    a auto:SemiconductorComponent ;
+    auto:partNumber "SIC-MOSFET-1200V-G3" ;
+    auto:serialNumber "SIC-SER-0001" ;
+    auto:producedFromBatch data:Batch_T3_SiC_2026Q4 ;
+    auto:isSubComponentOf data:Inverter_VIN001 .
+
+data:ECU_ADAS_VIN001
+    a auto:ElectronicControlUnit ;
+    auto:partNumber "ECU-VLA-ORIN-X2" ;
+    auto:serialNumber "ECU-SER-0001" ;
+    auto:hasASILLevel auto:ASIL_D .
+
+data:SensorSuite_VIN001
+    a auto:SensorSuite ;
+    auto:partNumber "SENS-RADAR-V2X-CAM-S4" ;
+    auto:serialNumber "SENS-SER-0001" .
+
+data:Pack_VIN002
+    a auto:TractionBatteryPack ;
+    auto:partNumber "HV-PACK-95KWH-V2" ;
+    auto:serialNumber "BAT-SER-0002" ;
+    auto:hasBatteryPassport data:BatteryPassport_VIN002 .
+
+data:Inverter_VIN002
+    a auto:PowerInverter ;
+    auto:partNumber "INV-SIC-800V-R2" ;
+    auto:serialNumber "INV-SER-0002" ;
+    auto:producedFromBatch data:Batch_T1_Inv_2026W49 ;
+    auto:affectedByBatch data:Batch_T3_SiC_2026Q4 ;
+    auto:hasASILLevel auto:ASIL_D ;
+    auto:runsSoftware data:SW_INV_4_1_0 .
+
+data:Pack_VIN003
+    a auto:TractionBatteryPack ;
+    auto:partNumber "HV-PACK-95KWH-V2" ;
+    auto:serialNumber "BAT-SER-0003" ;
+    auto:hasBatteryPassport data:BatteryPassport_VIN003 .
+
+# EU Battery Passports (compliant vs non-compliant)
+
+data:BatteryPassport_VIN001
+    a auto:BatteryPassport ;
+    auto:batteryPassportId "urn:cx:bp:DE:BAVEV:2026:000001" ;
+    auto:pcfKgCO2ePerKWh "58.4"^^xsd:decimal ;
+    auto:recycledCobaltPct "18.5"^^xsd:decimal ;
+    auto:recycledLithiumPct "7.2"^^xsd:decimal ;
+    auto:recycledNickelPct "8.4"^^xsd:decimal ;
+    auto:stateOfHealthPct "99.1"^^xsd:decimal ;
+    auto:supportedByEvidence data:Evidence_CSMS_Audit_01 ;
+    auto:hasQuantityValue data:QV_PCF_VIN001 ;
+    auto:hasComplianceDecision auto:AllowRelease .
+
+data:BatteryPassport_VIN002
+    a auto:BatteryPassport ;
+    auto:batteryPassportId "urn:cx:bp:DE:BAVEV:2026:000002" ;
+    auto:pcfKgCO2ePerKWh "61.0"^^xsd:decimal ;
+    auto:recycledCobaltPct "16.8"^^xsd:decimal ;
+    auto:recycledLithiumPct "6.5"^^xsd:decimal ;
+    auto:recycledNickelPct "6.9"^^xsd:decimal ;
+    auto:stateOfHealthPct "98.6"^^xsd:decimal ;
+    auto:supportedByEvidence data:Evidence_CSMS_Audit_01 ;
+    auto:hasComplianceDecision auto:AllowRelease .
+
+data:BatteryPassport_VIN003
+    a auto:BatteryPassport ;
+    auto:batteryPassportId "urn:cx:bp:DE:BAVEV:2026:000003" ;
+    auto:pcfKgCO2ePerKWh "79.3"^^xsd:decimal ;
+    auto:recycledCobaltPct "11.0"^^xsd:decimal ;
+    auto:recycledLithiumPct "2.4"^^xsd:decimal ;
+    auto:recycledNickelPct "3.1"^^xsd:decimal ;
+    auto:stateOfHealthPct "96.2"^^xsd:decimal ;
+    auto:hasComplianceDecision auto:HoldHomologation .
+
+# QUDT measurements
+
+data:QV_PCF_VIN001
+    a qudt:QuantityValue ;
+    auto:hasQuantityKind auto:CarbonFootprintIntensity ;
+    auto:hasUnit auto:KG_CO2E_PER_KWH ;
+    auto:numericValue "58.4"^^xsd:decimal .
+
+data:QV_PeakTemp_Incident01
+    a qudt:QuantityValue ;
+    auto:hasQuantityKind auto:Temperature ;
+    auto:hasUnit auto:DEG_CELSIUS ;
+    auto:numericValue "94.7"^^xsd:decimal .
+
+data:QV_Speed_Incident01
+    a qudt:QuantityValue ;
+    auto:hasQuantityKind auto:Velocity ;
+    auto:hasUnit auto:KM_PER_HR ;
+    auto:numericValue "118.0"^^xsd:decimal .
+
+# Catena-X Asset Administration Shell & submodels with classifications
+
+data:Twin_BatteryPack_VIN001
+    a auto:CatenaXAssetTwin ;
+    auto:aasGlobalAssetId "urn:uuid:5f3d1c9a-2b10-4c9b-9d1a-000000000001" ;
+    auto:hasSubmodel data:SM_BatteryPassport_Public , data:SM_PCF_Shared , data:SM_CellChemistry_Secret , data:SM_SupplierPrice_Restricted .
+
+data:SM_BatteryPassport_Public
+    a auto:AASSubmodel ;
+    auto:submodelSemanticId "urn:samm:io.catenax.battery.battery_pass:6.0.0#BatteryPass" ;
+    agt:baseClassification agt:CatenaX_BPN_Restricted .
+
+data:SM_PCF_Shared
+    a auto:AASSubmodel ;
+    auto:submodelSemanticId "urn:samm:io.catenax.pcf:7.0.0#Pcf" ;
+    agt:baseClassification agt:OEM_Internal .
+
+data:SM_CellChemistry_Secret
+    a auto:AASSubmodel ;
+    auto:submodelSemanticId "urn:samm:org.bavariaev.internal:1.0.0#CellChemistryRecipe" ;
+    agt:baseClassification agt:Tier3_TradeSecret .
+
+data:SM_SupplierPrice_Restricted
+    a auto:AASSubmodel ;
+    auto:submodelSemanticId "urn:samm:org.bavariaev.commercial:1.0.0#Tier3UnitPricing" ;
+    agt:baseClassification agt:ExportControlled .
+
+# 4D bitemporal BOM & installation situations
+
+data:BOM_Designed_V1
+    a auto:AsDesignedBOM ;
+    auto:sapBomRevision "MATMAS-BOM-2026-R1" ;
+    ctx:hasValidTime data:VT_Designed_2026 .
+
+data:BOM_Built_VIN001
+    a auto:AsBuiltBOM ;
+    auto:sapBomRevision "EQUI-VIN001-BUILD-R1" ;
+    ctx:hasValidTime data:VT_Built_VIN001 .
+
+data:BOM_Maintained_VIN001
+    a auto:AsMaintainedBOM ;
+    auto:sapBomRevision "EQUI-VIN001-SVC-R2" ;
+    ctx:hasValidTime data:VT_Maint_VIN001 .
+
+data:BOM_Operated_VIN001
+    a auto:AsOperatedBOM ;
+    auto:sapBomRevision "FLEET-VIN001-OP-R2" ;
+    ctx:hasValidTime data:VT_Incident_01 .
+
+data:BOM_Built_VIN002
+    a auto:AsBuiltBOM ;
+    auto:sapBomRevision "EQUI-VIN002-BUILD-R1" ;
+    ctx:hasValidTime data:VT_Built_VIN001 .
+
+data:VT_Designed_2026
+    a ctx:ValidTimeInterval ;
+    ctx:validFrom "2026-01-15T00:00:00Z"^^xsd:dateTime ;
+    ctx:validTo   "2028-12-31T23:59:59Z"^^xsd:dateTime .
+
+data:VT_Built_VIN001
+    a ctx:ValidTimeInterval ;
+    ctx:validFrom "2026-11-28T08:15:00Z"^^xsd:dateTime .
+
+data:VT_Maint_VIN001
+    a ctx:ValidTimeInterval ;
+    ctx:validFrom "2026-12-10T14:30:00Z"^^xsd:dateTime .
+
+data:VT_Incident_01
+    a ctx:ValidTimeInterval ;
+    ctx:validFrom "2026-12-18T06:42:10Z"^^xsd:dateTime ;
+    ctx:validTo   "2026-12-18T06:42:18Z"^^xsd:dateTime .
+
+data:ET_VLA_Decision
+    a ctx:EpistemicTimeInterval ;
+    ctx:recordedAt   "2026-12-18T06:42:11Z"^^xsd:dateTime ;
+    ctx:supersededAt "2026-12-18T06:42:12Z"^^xsd:dateTime .
+
+data:ET_RadarFused
+    a ctx:EpistemicTimeInterval ;
+    ctx:recordedAt "2026-12-18T06:42:11Z"^^xsd:dateTime .
+
+data:ET_ThirdPartyAudit
+    a ctx:EpistemicTimeInterval ;
+    ctx:recordedAt "2026-12-19T09:00:00Z"^^xsd:dateTime .
+
+data:Slot_Inverter_800V
+    a auto:AssemblySlotSchema ;
+    rdfs:label "Front/Rear 800V SiC Inverter Slot"@en .
+
+data:Install_VIN001_Inverter
+    a auto:PartInstallationSituation ;
+    ctx:satisfiesDescription data:Slot_Inverter_800V ;
+    auto:hasHostVehicle data:VIN_001 ;
+    auto:hasInstalledPart data:Inverter_VIN001 ;
+    ctx:hasValidTime data:VT_Built_VIN001 .
+
+# Physical AI incident, OpenODD envelope, OTA deployment
+
+data:ODD_WinterAutobahn_BlackIce
+    a auto:OpenODDEnvelope ;
+    rdfs:label "Winter Autobahn — Night / Wet-Black-Ice (mu <= 0.25) / 80-130 km/h"@en ;
+    ctx:definesContextSlice data:Slice_Incident_01 .
+
+data:Incident_01_ThermalSOTIF
+    a auto:PhysicalAIIncidentSituation ;
+    rdfs:label "Shadow-mode high-load braking thermal spike + black-ice VRU edge case"@en ;
+    ctx:satisfiesDescription data:ODD_WinterAutobahn_BlackIce ;
+    auto:involvesVehicle data:VIN_001 ;
+    auto:operatesInODD data:ODD_WinterAutobahn_BlackIce ;
+    auto:triggersDefectAlert data:Defect_SiC_ThermalCrack ;
+    auto:vssSignalPath "Vehicle.Powertrain.TractionBattery.Temperature.Max" ;
+    auto:hasQuantityValue data:QV_PeakTemp_Incident01 , data:QV_Speed_Incident01 ;
+    ctx:hasValidTime data:VT_Incident_01 ;
+    ctx:hasContextSetting data:VIN_001 , data:Inverter_VIN001 , data:SensorSuite_VIN001 .
+
+data:ShadowEval_01
+    a auto:ShadowModeEvaluation ;
+    rdfs:label "Shadow-mode replay vs sensor-fused ground truth (Incident 01)"@en .
+
+data:OTA_Inverter_Hotfix_01
+    a auto:OTAUpdateDeployment ;
+    rdfs:label "OTA rollout SW_INV_4_2_1 targeting VIN_001"@en ;
+    auto:targetsVehicle data:VIN_001 ;
+    auto:targetsSoftware data:SW_INV_4_2_1 ;
+    auto:changesTypeApproval true ;
+    auto:supportedByEvidence data:Evidence_ISO26262_Case_01 , data:Evidence_SOTIF_Report_01 , data:Evidence_CSMS_Audit_01 ;
+    auto:hasComplianceDecision auto:BlockOTA_ReHomologationRequired .
+
+# Context slices
+
+data:Slice_Incident_01
+    a ctx:SemanticContextSlice ;
+    ctx:contextHash "sha256:9f84b1c20e71c5d4a6e3b9f120084c271a0e9c2f5b4a7d6e3f219a0b8c7d6e5f" ;
+    agt:maxTokenBudget 12000 ;
+    ctx:includesEntityInSlice data:VIN_001 , data:Inverter_VIN001 , data:BatteryPassport_VIN001 , data:SM_BatteryPassport_Public , data:SM_PCF_Shared .
+
+data:Slice_BatteryAudit_LeakCheck
+    a ctx:SemanticContextSlice ;
+    ctx:contextHash "sha256:3c2b1a098f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a291807f6e5d4" ;
+    agt:maxTokenBudget 8000 ;
+    ctx:includesEntityInSlice data:BatteryPassport_VIN001 , data:SM_BatteryPassport_Public , data:SM_CellChemistry_Secret .
+
+# Epistemic assertion events & claims (conflict + taint)
+
+data:Event_VLA_Assert_01
+    a ctx:EpistemicAssertionEvent ;
+    ctx:hasEpistemicTime data:ET_VLA_Decision .
+
+data:Event_RadarV2X_Assert_01
+    a ctx:EpistemicAssertionEvent ;
+    ctx:hasEpistemicTime data:ET_RadarFused ;
+    ctx:supersedesAssertion data:Event_VLA_Assert_01 .
+
+data:Event_Audit_Assert_01
+    a ctx:EpistemicAssertionEvent ;
+    ctx:hasEpistemicTime data:ET_ThirdPartyAudit .
+
+data:Claim_VLA_RoadClear
+    a agt:EpistemicClaim ;
+    agt:claimStatementText "Ahead corridor is clear; autonomous braking not required." ;
+    agt:confidenceScore "0.91"^^xsd:decimal ;
+    agt:hasEpistemicTier agt:Tier_LLMHypothesized ;
+    agt:hasArgumentationStatus agt:Defeated ;
+    agt:claimAssertedBy data:Agent_FleetVLA ;
+    agt:claimMadeInEvent data:Event_VLA_Assert_01 ;
+    agt:aboutSituation data:Incident_01_ThermalSOTIF ;
+    agt:rdf12TripleTermRef "<<( data:Incident_01_ThermalSOTIF auto:operatesInODD data:ODD_ClearRoad )>>" .
+
+data:Claim_RadarV2X_IceVRU
+    a agt:EpistemicClaim ;
+    agt:claimStatementText "Occluded VRU detected behind curve; road friction mu=0.25 (black ice)." ;
+    agt:confidenceScore "0.96"^^xsd:decimal ;
+    agt:hasEpistemicTier agt:Tier_SensorFused ;
+    agt:hasArgumentationStatus agt:Warranted ;
+    agt:claimAssertedBy data:SensorSuite_VIN001 ;
+    agt:claimGroundedInEvidence data:Evidence_SOTIF_Report_01 ;
+    agt:claimMadeInEvent data:Event_RadarV2X_Assert_01 ;
+    agt:aboutSituation data:Incident_01_ThermalSOTIF ;
+    agt:rebutsClaim data:Claim_VLA_RoadClear ;
+    agt:rdf12TripleTermRef "<<( data:Incident_01_ThermalSOTIF auto:operatesInODD data:ODD_WinterAutobahn_BlackIce )>>" .
+
+data:Claim_T3_BatterySelfDecl
+    a agt:EpistemicClaim ;
+    agt:claimStatementText "Recycled cobalt meets 2026 internal sourcing target; raw chemistry attached." ;
+    agt:confidenceScore "0.72"^^xsd:decimal ;
+    agt:hasEpistemicTier agt:Tier_SelfDeclared ;
+    agt:hasArgumentationStatus agt:Contested ;
+    agt:claimAssertedBy data:Supplier_CellPack_T2 ;
+    agt:aboutSituation data:Incident_01_ThermalSOTIF ;
+    prov:wasDerivedFrom data:SM_CellChemistry_Secret ;
+    agt:derivedFromTaintedSource data:SM_CellChemistry_Secret .
+
+data:Claim_ThirdParty_BatteryAudit
+    a agt:EpistemicClaim ;
+    agt:claimStatementText "Third-party audit verifies VIN_001 pack PCF 58.4 kg CO2e/kWh and SoH 99.1%." ;
+    agt:confidenceScore "0.98"^^xsd:decimal ;
+    agt:hasEpistemicTier agt:Tier_ThirdPartyAudited ;
+    agt:hasArgumentationStatus agt:Warranted ;
+    agt:claimAssertedBy data:RegAuth_KBA ;
+    agt:claimGroundedInEvidence data:Evidence_CSMS_Audit_01 ;
+    agt:claimMadeInEvent data:Event_Audit_Assert_01 ;
+    agt:aboutSituation data:Incident_01_ThermalSOTIF ;
+    agt:rebutsClaim data:Claim_T3_BatterySelfDecl .
+
+# AI agents, roles, capabilities, human supervisor
+
+data:Agent_FleetVLA
+    a agt:AIAgent ;
+    rdfs:label "FleetPhysicalAIAgent"@en ;
+    ctx:hasRole data:Role_FleetVLA ;
+    agt:hasCapability data:Cap_TelemetryRead , data:Cap_SOTIFClassify ;
+    agt:exposesTool data:Tool_ReadTelemetry .
+
+data:Agent_SupplierTrace
+    a agt:AIAgent ;
+    rdfs:label "SupplierTraceabilityAgent"@en ;
+    ctx:hasRole data:Role_SupplierTrace ;
+    agt:hasCapability data:Cap_BOMTrace , data:Cap_BatchHold ;
+    agt:exposesTool data:Tool_QuarantineBatch .
+
+data:Agent_Homologation
+    a agt:AIAgent ;
+    rdfs:label "HomologationUNR156Agent"@en ;
+    ctx:hasRole data:Role_Homologation ;
+    agt:hasCapability data:Cap_ComplianceAudit , data:Cap_OTAGate ;
+    agt:exposesTool data:Tool_PushOTA .
+
+data:Agent_CSMS
+    a agt:AIAgent ;
+    rdfs:label "CyberSecurityCSMSAgent"@en ;
+    ctx:hasRole data:Role_CSMS ;
+    agt:hasCapability data:Cap_CVEScan .
+
+data:Agent_ODRLGuard
+    a agt:AIAgent ;
+    rdfs:label "DataGovernanceODRLAgent"@en ;
+    ctx:hasRole data:Role_ODRLGuard ;
+    agt:hasCapability data:Cap_ODRLFilter .
+
+data:Agent_FactoryExec
+    a agt:AIAgent ;
+    rdfs:label "FactoryExecutionAgent"@en ;
+    ctx:hasRole data:Role_FactoryExec ;
+    agt:hasCapability data:Cap_LineControl ;
+    agt:exposesTool data:Tool_HaltLine .
+
+data:Human_ChiefSafetyOfficer
+    a bfo:BFO_0000040 ;
+    rdfs:label "Chief Functional Safety Officer (HITL)"@en ;
+    ctx:hasRole data:Role_HumanSupervisor .
+
+data:Role_FleetVLA
+    a agt:FleetPhysicalAIAgentRole ;
+    agt:maxClearedClassification agt:OEM_Internal ;
+    agt:allowedHandoffTarget data:Role_SupplierTrace , data:Role_CSMS .
+
+data:Role_SupplierTrace
+    a agt:SupplierTraceabilityAgentRole ;
+    agt:maxClearedClassification agt:CatenaX_BPN_Restricted ;
+    agt:allowedHandoffTarget data:Role_Homologation , data:Role_ODRLGuard .
+
+data:Role_Homologation
+    a agt:HomologationUNR156AgentRole ;
+    agt:maxClearedClassification agt:CatenaX_BPN_Restricted ;
+    agt:allowedHandoffTarget data:Role_FactoryExec , data:Role_HumanSupervisor .
+
+data:Role_CSMS
+    a agt:CyberSecurityCSMSAgentRole ;
+    agt:maxClearedClassification agt:OEM_Internal ;
+    agt:allowedHandoffTarget data:Role_Homologation .
+
+data:Role_ODRLGuard
+    a agt:DataGovernanceODRLAgentRole ;
+    agt:maxClearedClassification agt:OEM_Internal .
+
+data:Role_FactoryExec
+    a agt:FactoryExecutionAgentRole ;
+    agt:maxClearedClassification agt:OEM_Internal ;
+    agt:allowedHandoffTarget data:Role_HumanSupervisor .
+
+data:Role_HumanSupervisor
+    a agt:HumanSupervisorRole ;
+    agt:maxClearedClassification agt:ExportControlled .
+
+data:Cap_TelemetryRead   a agt:AgentCapability .
+data:Cap_SOTIFClassify   a agt:AgentCapability .
+data:Cap_BOMTrace        a agt:AgentCapability .
+data:Cap_BatchHold       a agt:AgentCapability .
+data:Cap_ComplianceAudit a agt:AgentCapability .
+data:Cap_OTAGate         a agt:AgentCapability .
+data:Cap_CVEScan         a agt:AgentCapability .
+data:Cap_ODRLFilter      a agt:AgentCapability .
+data:Cap_LineControl     a agt:AgentCapability .
+
+# MCP tools, preconditions, post-effects, invariants
+
+data:Tool_ReadTelemetry
+    a agt:MCPToolSpecification ;
+    agt:mcpToolName "vss.read_incident_telemetry" ;
+    agt:toolJsonSchemaUri "https://schemas.bavariaev.example/mcp/vss_read_telemetry.schema.json"^^xsd:anyURI ;
+    agt:isSideEffecting false ;
+    agt:requiresHumanSignOff false ;
+    agt:requiresQuorumCount 1 ;
+    agt:maxTargetVinCount 500 ;
+    agt:requiresCapability data:Cap_TelemetryRead ;
+    agt:requiresAutonomyTier agt:Tier3_BoundedAutonomous ;
+    agt:hasBlastRadiusCap agt:Low_ReadOnly ;
+    agt:hasReversibility agt:StrictlyReversible ;
+    agt:hasPrecondition data:Pre_ValidSliceHash ;
+    agt:hasPostEffect data:Post_ReadOnlySnapshot ;
+    agt:preservesInvariant data:Inv_NoSecretLeak .
+
+data:Tool_QuarantineBatch
+    a agt:MCPToolSpecification ;
+    agt:mcpToolName "sap.quarantine_supplier_batch" ;
+    agt:toolJsonSchemaUri "https://schemas.bavariaev.example/mcp/sap_quarantine_batch.schema.json"^^xsd:anyURI ;
+    agt:isSideEffecting true ;
+    agt:requiresHumanSignOff false ;
+    agt:requiresQuorumCount 2 ;
+    agt:maxTargetVinCount 100 ;
+    agt:requiresCapability data:Cap_BatchHold ;
+    agt:requiresAutonomyTier agt:Tier2_DualAgentConsensus ;
+    agt:hasBlastRadiusCap agt:Medium_SingleAsset ;
+    agt:hasReversibility agt:CompensatableRollback ;
+    agt:hasCompensatingTool data:Tool_ReleaseBatch ;
+    agt:hasPrecondition data:Pre_WarrantedDefect ;
+    agt:hasPostEffect data:Post_BatchBlockedQStatus ;
+    agt:preservesInvariant data:Inv_AuditTrailImmutable .
+
+data:Tool_ReleaseBatch
+    a agt:MCPToolSpecification ;
+    agt:mcpToolName "sap.release_supplier_batch" ;
+    agt:toolJsonSchemaUri "https://schemas.bavariaev.example/mcp/sap_release_batch.schema.json"^^xsd:anyURI ;
+    agt:isSideEffecting true ;
+    agt:requiresHumanSignOff true ;
+    agt:requiresQuorumCount 2 ;
+    agt:maxTargetVinCount 100 ;
+    agt:requiresCapability data:Cap_BatchHold ;
+    agt:requiresAutonomyTier agt:Tier1_HumanOnTheLoop ;
+    agt:hasBlastRadiusCap agt:Medium_SingleAsset ;
+    agt:hasReversibility agt:CompensatableRollback .
+
+data:Tool_PushOTA
+    a agt:MCPToolSpecification ;
+    agt:mcpToolName "sums.push_ota_software_package" ;
+    agt:toolJsonSchemaUri "https://schemas.bavariaev.example/mcp/sums_push_ota.schema.json"^^xsd:anyURI ;
+    agt:isSideEffecting true ;
+    agt:requiresHumanSignOff true ;
+    agt:requiresQuorumCount 2 ;
+    agt:maxTargetVinCount 1 ;
+    agt:requiresCapability data:Cap_OTAGate ;
+    agt:requiresAutonomyTier agt:Tier1_HumanOnTheLoop ;
+    agt:hasBlastRadiusCap agt:Critical_SafetyOrRegulatory ;
+    agt:hasReversibility agt:Irreversible ;
+    agt:hasPrecondition data:Pre_RXSWINUnchangedOrApproved ;
+    agt:hasPostEffect data:Post_FleetFirmwareUpdated ;
+    agt:preservesInvariant data:Inv_TypeApprovalPreserved .
+
+data:Tool_HaltLine
+    a agt:MCPToolSpecification ;
+    agt:mcpToolName "mes.halt_production_line" ;
+    agt:toolJsonSchemaUri "https://schemas.bavariaev.example/mcp/mes_halt_line.schema.json"^^xsd:anyURI ;
+    agt:isSideEffecting true ;
+    agt:requiresHumanSignOff true ;
+    agt:requiresQuorumCount 2 ;
+    agt:maxTargetVinCount 500 ;
+    agt:requiresCapability data:Cap_LineControl ;
+    agt:requiresAutonomyTier agt:Tier1_HumanOnTheLoop ;
+    agt:hasBlastRadiusCap agt:High_FleetOrLine ;
+    agt:hasReversibility agt:CompensatableRollback .
+
+data:Pre_ValidSliceHash            a agt:ToolPrecondition .
+data:Pre_WarrantedDefect           a agt:ToolPrecondition .
+data:Pre_RXSWINUnchangedOrApproved a agt:ToolPrecondition .
+data:Post_ReadOnlySnapshot         a agt:ToolPostEffect .
+data:Post_BatchBlockedQStatus      a agt:ToolPostEffect .
+data:Post_FleetFirmwareUpdated     a agt:ToolPostEffect .
+data:Inv_NoSecretLeak              a agt:ToolFrameInvariant .
+data:Inv_AuditTrailImmutable       a agt:ToolFrameInvariant .
+data:Inv_TypeApprovalPreserved     a agt:ToolFrameInvariant .
+
+# A2A handoff chain
+
+data:Protocol_A2A_mTLS_v1 a agt:A2AHandoffProtocol .
+
+data:Handoff_01_FleetToTrace
+    a agt:A2AHandoffEvent ;
+    agt:handoffFromAgent data:Agent_FleetVLA ;
+    agt:handoffToAgent data:Agent_SupplierTrace ;
+    agt:transfersContextSlice data:Slice_Incident_01 ;
+    agt:usesHandoffProtocol data:Protocol_A2A_mTLS_v1 .
+
+data:Handoff_02_TraceToHomologation
+    a agt:A2AHandoffEvent ;
+    agt:handoffFromAgent data:Agent_SupplierTrace ;
+    agt:handoffToAgent data:Agent_Homologation ;
+    agt:transfersContextSlice data:Slice_Incident_01 ;
+    agt:usesHandoffProtocol data:Protocol_A2A_mTLS_v1 .
+
+data:Handoff_03_HomologationToFactory
+    a agt:A2AHandoffEvent ;
+    agt:handoffFromAgent data:Agent_Homologation ;
+    agt:handoffToAgent data:Agent_FactoryExec ;
+    agt:transfersContextSlice data:Slice_Incident_01 ;
+    agt:usesHandoffProtocol data:Protocol_A2A_mTLS_v1 .
+
+# MCP invocations covering all four governance decisions
+
+data:Invoc_01_Telemetry_Allow
+    a agt:MCPToolInvocation ;
+    agt:executedByAgent data:Agent_FleetVLA ;
+    agt:invokesTool data:Tool_ReadTelemetry ;
+    agt:operatesOnContextSlice data:Slice_Incident_01 ;
+    agt:hasGovernanceDecision agt:Autonomous_Allow .
+
+data:Invoc_02_Quarantine_Quorum
+    a agt:MCPToolInvocation ;
+    agt:executedByAgent data:Agent_SupplierTrace ;
+    agt:approvedByAgent data:Agent_SupplierTrace , data:Agent_Homologation ;
+    agt:invokesTool data:Tool_QuarantineBatch ;
+    agt:operatesOnContextSlice data:Slice_Incident_01 ;
+    agt:hasGovernanceDecision agt:DualAgent_Consensus .
+
+data:Invoc_03_HaltLine_HITL
+    a agt:MCPToolInvocation ;
+    agt:executedByAgent data:Agent_FactoryExec ;
+    agt:approvedByAgent data:Human_ChiefSafetyOfficer ;
+    agt:invokesTool data:Tool_HaltLine ;
+    agt:operatesOnContextSlice data:Slice_Incident_01 ;
+    agt:hasGovernanceDecision agt:Escalate_HITL .
+
+data:Invoc_04_PushOTA_HardBlock
+    a agt:MCPToolInvocation ;
+    agt:executedByAgent data:Agent_Homologation ;
+    agt:invokesTool data:Tool_PushOTA ;
+    agt:operatesOnContextSlice data:Slice_Incident_01 ;
+    agt:hasGovernanceDecision agt:Hard_Block .
+
+# ODRL 2.2 context-window policy & prompt compilation events
+
+data:Policy_CatenaX_ContextWindow_v1
+    a agt:ContextWindowPolicy ;
+    agt:policyEffectiveDate "2026-12-01T00:00:00Z"^^xsd:dateTime ;
+    agt:governsContextSlice data:Slice_Incident_01 , data:Slice_BatteryAudit_LeakCheck ;
+    odrl:permission data:Perm_ReadBatteryPass , data:Perm_ReadPCF ;
+    odrl:prohibition data:Prohib_CellChemistry , data:Prohib_SupplierPricing ;
+    odrl:obligation data:Duty_LogContextHash .
+
+data:Perm_ReadBatteryPass
+    a odrl:Permission ;
+    odrl:assignee data:Agent_Homologation ;
+    odrl:target data:SM_BatteryPassport_Public ;
+    agt:appliesToAgentRole data:Role_Homologation ;
+    agt:appliesToClassification agt:CatenaX_BPN_Restricted ;
+    agt:allowedBPNPattern "^BPNL00000000(OEM1|T1AA|T2BB)$" .
+
+data:Perm_ReadPCF
+    a odrl:Permission ;
+    odrl:assignee data:Agent_Homologation ;
+    odrl:target data:SM_PCF_Shared ;
+    agt:appliesToAgentRole data:Role_Homologation ;
+    agt:appliesToClassification agt:OEM_Internal ;
+    agt:allowedBPNPattern "^BPNL00000000(OEM1|T1AA|T2BB)$" .
+
+data:Prohib_CellChemistry
+    a odrl:Prohibition ;
+    odrl:assignee data:Agent_Homologation ;
+    odrl:target data:SM_CellChemistry_Secret ;
+    agt:appliesToAgentRole data:Role_Homologation ;
+    agt:appliesToClassification agt:Tier3_TradeSecret .
+
+data:Prohib_SupplierPricing
+    a odrl:Prohibition ;
+    odrl:assignee data:Agent_Homologation ;
+    odrl:target data:SM_SupplierPrice_Restricted ;
+    agt:appliesToAgentRole data:Role_Homologation ;
+    agt:appliesToClassification agt:ExportControlled .
+
+data:Duty_LogContextHash
+    a odrl:Duty ;
+    odrl:assignee data:Agent_ODRLGuard ;
+    odrl:target data:Slice_Incident_01 ;
+    agt:appliesToAgentRole data:Role_ODRLGuard .
+
+data:PromptCompile_Clean
+    a agt:PromptCompilationEvent ;
+    agt:compiledForAgent data:Agent_Homologation ;
+    agt:compiledContextSlice data:Slice_Incident_01 ;
+    agt:enforcesPolicy data:Policy_CatenaX_ContextWindow_v1 ;
+    agt:contextWindowCleared true .

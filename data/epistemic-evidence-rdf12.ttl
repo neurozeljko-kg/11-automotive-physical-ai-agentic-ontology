@@ -1,0 +1,39 @@
+@prefix data: <http://neurozeljko.org/ontologies/automotive-ai/data#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# RDF-star / RDF 1.2 triple-term annotations (GraphDB / SPARQL-star runtime)
+
+<< data:Incident_01_ThermalSOTIF auto:operatesInODD data:ODD_ClearRoad >>
+    agt:claimAssertedBy data:Agent_FleetVLA ;
+    agt:hasEpistemicTier agt:Tier_LLMHypothesized ;
+    agt:confidenceScore "0.91"^^xsd:decimal ;
+    agt:hasArgumentationStatus agt:Defeated ;
+    ctx:recordedAt "2026-12-18T06:42:11Z"^^xsd:dateTime ;
+    ctx:supersededAt "2026-12-18T06:42:12Z"^^xsd:dateTime .
+
+<< data:Incident_01_ThermalSOTIF auto:operatesInODD data:ODD_WinterAutobahn_BlackIce >>
+    agt:claimAssertedBy data:SensorSuite_VIN001 ;
+    agt:hasEpistemicTier agt:Tier_SensorFused ;
+    agt:confidenceScore "0.96"^^xsd:decimal ;
+    agt:hasArgumentationStatus agt:Warranted ;
+    agt:claimGroundedInEvidence data:Evidence_SOTIF_Report_01 ;
+    ctx:recordedAt "2026-12-18T06:42:11Z"^^xsd:dateTime .
+
+<< data:BatteryPassport_VIN001 auto:hasComplianceDecision auto:AllowRelease >>
+    agt:claimAssertedBy data:RegAuth_KBA ;
+    agt:hasEpistemicTier agt:Tier_ThirdPartyAudited ;
+    agt:confidenceScore "0.98"^^xsd:decimal ;
+    agt:hasArgumentationStatus agt:Warranted ;
+    agt:claimGroundedInEvidence data:Evidence_CSMS_Audit_01 ;
+    ctx:recordedAt "2026-12-19T09:00:00Z"^^xsd:dateTime .
+
+<< data:BatteryPassport_VIN001 auto:recycledCobaltPct "18.5"^^xsd:decimal >>
+    agt:claimAssertedBy data:Supplier_CellPack_T2 ;
+    agt:hasEpistemicTier agt:Tier_SelfDeclared ;
+    agt:confidenceScore "0.72"^^xsd:decimal ;
+    agt:hasArgumentationStatus agt:Contested ;
+    prov:wasDerivedFrom data:SM_CellChemistry_Secret .

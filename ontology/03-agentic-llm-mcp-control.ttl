@@ -1,0 +1,909 @@
+@prefix : <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-29/> .
+@prefix oc: <http://neurozeljko.org/ontologies/ontoclean#> .
+@prefix agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/core/Core/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix auto: <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://www.semanticweb.org/euroneuro/ontologies/2026/11/untitled-ontology-29/> .
+
+<http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control> rdf:type owl:Ontology ;
+                                                                           owl:versionIRI <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control/1.0.0> ;
+                                                                           owl:imports <http://neurozeljko.org/ontologies/automotive-ai/automotive-physical-ai-domain/1.0.0> ;
+                                                                           rdfs:comment "Control-plane module importing upper-bfo-iof-context and automotive-physical-ai-domain. Models multi-agent roles and autonomy tiers, Hoare/PDDL-style MCP tool contracts with compensating rollback actions, A2A handoff protocols, Dung-style defeasible argumentation bridging to RDF 1.2 triple-terms, and ODRL 2.2 context-window sovereignty with transitive information-flow taint propagation."@en ;
+                                                                           rdfs:label "Agentic LLM, MCP/A2A Control Plane, Dung Argumentation & ODRL 2.2 Taint Ontology"@en ;
+                                                                           owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#aboutSituation
+agt:aboutSituation rdf:type owl:ObjectProperty ;
+                   rdfs:domain agt:EpistemicClaim ;
+                   rdfs:range ctx:SemanticContextSituation .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#allowedHandoffTarget
+agt:allowedHandoffTarget rdf:type owl:ObjectProperty ;
+                         rdfs:domain ctx:FunctionalAgentRole ;
+                         rdfs:range ctx:FunctionalAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#appliesToAgentRole
+agt:appliesToAgentRole rdf:type owl:ObjectProperty ;
+                       rdfs:domain odrl:Rule ;
+                       rdfs:range ctx:FunctionalAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#appliesToClassification
+agt:appliesToClassification rdf:type owl:ObjectProperty ;
+                            rdfs:domain odrl:Rule ;
+                            rdfs:range agt:SecurityClassification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#approvedByAgent
+agt:approvedByAgent rdf:type owl:ObjectProperty ;
+                    rdfs:domain agt:MCPToolInvocation ;
+                    rdfs:range bfo:BFO_0000004 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#attacksClaim
+agt:attacksClaim rdf:type owl:ObjectProperty ,
+                          owl:IrreflexiveProperty ;
+                 rdfs:domain agt:EpistemicClaim ;
+                 rdfs:range agt:EpistemicClaim ;
+                 owl:propertyDisjointWith agt:supportsClaim .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#baseClassification
+agt:baseClassification rdf:type owl:ObjectProperty ;
+                       rdfs:subPropertyOf agt:hasEffectiveTaintFrom ;
+                       rdf:type owl:FunctionalProperty ;
+                       rdfs:range agt:SecurityClassification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#claimAssertedBy
+agt:claimAssertedBy rdf:type owl:ObjectProperty ;
+                    rdfs:domain agt:EpistemicClaim ;
+                    rdfs:range bfo:BFO_0000004 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#claimGroundedInEvidence
+agt:claimGroundedInEvidence rdf:type owl:ObjectProperty ;
+                            rdfs:domain agt:EpistemicClaim ;
+                            rdfs:range auto:VerificationEvidence .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#claimMadeInEvent
+agt:claimMadeInEvent rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain agt:EpistemicClaim ;
+                     rdfs:range ctx:EpistemicAssertionEvent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#compiledContextSlice
+agt:compiledContextSlice rdf:type owl:ObjectProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain agt:PromptCompilationEvent ;
+                         rdfs:range ctx:SemanticContextSlice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#compiledForAgent
+agt:compiledForAgent rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain agt:PromptCompilationEvent ;
+                     rdfs:range agt:AIAgent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#derivedFromTaintedSource
+agt:derivedFromTaintedSource rdf:type owl:ObjectProperty ,
+                                      owl:TransitiveProperty .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#dominatesClassification
+agt:dominatesClassification rdf:type owl:ObjectProperty ,
+                                     owl:TransitiveProperty ;
+                            rdfs:domain agt:SecurityClassification ;
+                            rdfs:range agt:SecurityClassification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#enforcesPolicy
+agt:enforcesPolicy rdf:type owl:ObjectProperty ;
+                   rdfs:domain agt:PromptCompilationEvent ;
+                   rdfs:range agt:ContextWindowPolicy .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#executedByAgent
+agt:executedByAgent rdf:type owl:ObjectProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain agt:MCPToolInvocation ;
+                    rdfs:range agt:AIAgent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#exposesTool
+agt:exposesTool rdf:type owl:ObjectProperty ;
+                rdfs:domain agt:AIAgent ;
+                rdfs:range agt:MCPToolSpecification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#governsContextSlice
+agt:governsContextSlice rdf:type owl:ObjectProperty ;
+                        rdfs:domain agt:ContextWindowPolicy ;
+                        rdfs:range ctx:SemanticContextSlice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#handoffFromAgent
+agt:handoffFromAgent rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain agt:A2AHandoffEvent ;
+                     rdfs:range agt:AIAgent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#handoffToAgent
+agt:handoffToAgent rdf:type owl:ObjectProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain agt:A2AHandoffEvent ;
+                   rdfs:range agt:AIAgent .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasArgumentationStatus
+agt:hasArgumentationStatus rdf:type owl:ObjectProperty ,
+                                    owl:FunctionalProperty ;
+                           rdfs:domain agt:EpistemicClaim ;
+                           rdfs:range agt:ArgumentationStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasBlastRadiusCap
+agt:hasBlastRadiusCap rdf:type owl:ObjectProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain agt:MCPToolSpecification ;
+                      rdfs:range agt:BlastRadiusLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasCapability
+agt:hasCapability rdf:type owl:ObjectProperty ;
+                  rdfs:domain agt:AIAgent ;
+                  rdfs:range agt:AgentCapability .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasCompensatingTool
+agt:hasCompensatingTool rdf:type owl:ObjectProperty ,
+                                 owl:IrreflexiveProperty ;
+                        rdfs:domain agt:MCPToolSpecification ;
+                        rdfs:range agt:MCPToolSpecification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasEffectiveTaintFrom
+agt:hasEffectiveTaintFrom rdf:type owl:ObjectProperty ;
+                          rdfs:range agt:SecurityClassification ;
+                          owl:propertyChainAxiom ( agt:derivedFromTaintedSource
+                                                   agt:baseClassification
+                                                 ) .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasEpistemicTier
+agt:hasEpistemicTier rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain agt:EpistemicClaim ;
+                     rdfs:range agt:EpistemicTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasGovernanceDecision
+agt:hasGovernanceDecision rdf:type owl:ObjectProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain agt:MCPToolInvocation ;
+                          rdfs:range agt:ActionGovernanceDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasPostEffect
+agt:hasPostEffect rdf:type owl:ObjectProperty ;
+                  rdfs:domain agt:MCPToolSpecification ;
+                  rdfs:range agt:ToolPostEffect .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasPrecondition
+agt:hasPrecondition rdf:type owl:ObjectProperty ;
+                    rdfs:domain agt:MCPToolSpecification ;
+                    rdfs:range agt:ToolPrecondition .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#hasReversibility
+agt:hasReversibility rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain agt:MCPToolSpecification ;
+                     rdfs:range agt:ReversibilityClass .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#invokesTool
+agt:invokesTool rdf:type owl:ObjectProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain agt:MCPToolInvocation ;
+                rdfs:range agt:MCPToolSpecification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#maxClearedClassification
+agt:maxClearedClassification rdf:type owl:ObjectProperty ,
+                                      owl:FunctionalProperty ;
+                             rdfs:domain ctx:FunctionalAgentRole ;
+                             rdfs:range agt:SecurityClassification .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#operatesOnContextSlice
+agt:operatesOnContextSlice rdf:type owl:ObjectProperty ,
+                                    owl:FunctionalProperty ;
+                           rdfs:domain agt:MCPToolInvocation ;
+                           rdfs:range ctx:SemanticContextSlice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#preservesInvariant
+agt:preservesInvariant rdf:type owl:ObjectProperty ;
+                       rdfs:domain agt:MCPToolSpecification ;
+                       rdfs:range agt:ToolFrameInvariant .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#rebutsClaim
+agt:rebutsClaim rdf:type owl:ObjectProperty ;
+                rdfs:subPropertyOf agt:attacksClaim ;
+                rdf:type owl:IrreflexiveProperty ;
+                rdfs:domain agt:EpistemicClaim ;
+                rdfs:range agt:EpistemicClaim ;
+                owl:propertyDisjointWith agt:underminesClaim .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#requiresAutonomyTier
+agt:requiresAutonomyTier rdf:type owl:ObjectProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain agt:MCPToolSpecification ;
+                         rdfs:range agt:AutonomyTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#requiresCapability
+agt:requiresCapability rdf:type owl:ObjectProperty ;
+                       rdfs:domain agt:MCPToolSpecification ;
+                       rdfs:range agt:AgentCapability .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#strictlyOutranksTier
+agt:strictlyOutranksTier rdf:type owl:ObjectProperty ,
+                                  owl:TransitiveProperty ;
+                         rdfs:domain agt:EpistemicTier ;
+                         rdfs:range agt:EpistemicTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#supportsClaim
+agt:supportsClaim rdf:type owl:ObjectProperty ,
+                           owl:IrreflexiveProperty ;
+                  rdfs:domain agt:EpistemicClaim ;
+                  rdfs:range agt:EpistemicClaim .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#transfersContextSlice
+agt:transfersContextSlice rdf:type owl:ObjectProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain agt:A2AHandoffEvent ;
+                          rdfs:range ctx:SemanticContextSlice .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#underminesClaim
+agt:underminesClaim rdf:type owl:ObjectProperty ;
+                    rdfs:subPropertyOf agt:attacksClaim ;
+                    rdf:type owl:IrreflexiveProperty ;
+                    rdfs:domain agt:EpistemicClaim ;
+                    rdfs:range agt:EpistemicClaim .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#usesHandoffProtocol
+agt:usesHandoffProtocol rdf:type owl:ObjectProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain agt:A2AHandoffEvent ;
+                        rdfs:range agt:A2AHandoffProtocol .
+
+
+###  http://www.w3.org/ns/odrl/2/assignee
+odrl:assignee rdf:type owl:ObjectProperty ;
+              rdfs:domain odrl:Rule ;
+              rdfs:range bfo:BFO_0000004 .
+
+
+###  http://www.w3.org/ns/odrl/2/obligation
+odrl:obligation rdf:type owl:ObjectProperty ;
+                rdfs:domain odrl:Policy ;
+                rdfs:range odrl:Duty .
+
+
+###  http://www.w3.org/ns/odrl/2/permission
+odrl:permission rdf:type owl:ObjectProperty ;
+                rdfs:domain odrl:Policy ;
+                rdfs:range odrl:Permission .
+
+
+###  http://www.w3.org/ns/odrl/2/prohibition
+odrl:prohibition rdf:type owl:ObjectProperty ;
+                 rdfs:domain odrl:Policy ;
+                 rdfs:range odrl:Prohibition .
+
+
+###  http://www.w3.org/ns/odrl/2/target
+odrl:target rdf:type owl:ObjectProperty ;
+            rdfs:domain odrl:Rule ;
+            rdfs:range bfo:BFO_0000001 .
+
+
+###  http://www.w3.org/ns/prov#wasDerivedFrom
+prov:wasDerivedFrom rdf:type owl:ObjectProperty ;
+                    rdfs:subPropertyOf agt:derivedFromTaintedSource .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#allowedBPNPattern
+agt:allowedBPNPattern rdf:type owl:DatatypeProperty ;
+                      rdfs:domain odrl:Rule ;
+                      rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#claimStatementText
+agt:claimStatementText rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain agt:EpistemicClaim ;
+                       rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#classificationRank
+agt:classificationRank rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain agt:SecurityClassification ;
+                       rdfs:range xsd:integer .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#confidenceScore
+agt:confidenceScore rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain agt:EpistemicClaim ;
+                    rdfs:range xsd:decimal .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#contextWindowCleared
+agt:contextWindowCleared rdf:type owl:DatatypeProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain agt:PromptCompilationEvent ;
+                         rdfs:range xsd:boolean .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#epistemicRank
+agt:epistemicRank rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain agt:EpistemicTier ;
+                  rdfs:range xsd:integer .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#isSideEffecting
+agt:isSideEffecting rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain agt:MCPToolSpecification ;
+                    rdfs:range xsd:boolean .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#maxTargetVinCount
+agt:maxTargetVinCount rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain agt:MCPToolSpecification ;
+                      rdfs:range xsd:integer .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#maxTokenBudget
+agt:maxTokenBudget rdf:type owl:DatatypeProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain ctx:SemanticContextSlice ;
+                   rdfs:range xsd:integer .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#mcpToolName
+agt:mcpToolName rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain agt:MCPToolSpecification ;
+                rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#policyEffectiveDate
+agt:policyEffectiveDate rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain agt:ContextWindowPolicy ;
+                        rdfs:range xsd:dateTime .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#rdf12TripleTermRef
+agt:rdf12TripleTermRef rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain agt:EpistemicClaim ;
+                       rdfs:range xsd:string .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#requiresHumanSignOff
+agt:requiresHumanSignOff rdf:type owl:DatatypeProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain agt:MCPToolSpecification ;
+                         rdfs:range xsd:boolean .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#requiresQuorumCount
+agt:requiresQuorumCount rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain agt:MCPToolSpecification ;
+                        rdfs:range xsd:integer .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#toolJsonSchemaUri
+agt:toolJsonSchemaUri rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain agt:MCPToolSpecification ;
+                      rdfs:range xsd:anyURI .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#A2AHandoffEvent
+agt:A2AHandoffEvent rdf:type owl:Class ;
+                    rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#A2AHandoffProtocol
+agt:A2AHandoffProtocol rdf:type owl:Class ;
+                       rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#AIAgent
+agt:AIAgent rdf:type owl:Class ;
+            rdfs:subClassOf bfo:BFO_0000040 ;
+            oc:dependence "-D" ;
+            oc:identity "+I" ;
+            oc:rigidity "+R" ;
+            oc:unity "+U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#AIAgentRole
+agt:AIAgentRole rdf:type owl:Class ;
+                rdfs:subClassOf ctx:FunctionalAgentRole ;
+                owl:disjointWith agt:HumanSupervisorRole ;
+                oc:dependence "+D" ;
+                oc:identity "-I" ;
+                oc:rigidity "~R" ;
+                oc:unity "-U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ActionGovernanceDecision
+agt:ActionGovernanceDecision rdf:type owl:Class ;
+                             rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#AgentCapability
+agt:AgentCapability rdf:type owl:Class ;
+                    rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ArgumentationStatus
+agt:ArgumentationStatus rdf:type owl:Class ;
+                        rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#AutonomyTier
+agt:AutonomyTier rdf:type owl:Class ;
+                 rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#BlastRadiusLevel
+agt:BlastRadiusLevel rdf:type owl:Class ;
+                     rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ContextWindowPolicy
+agt:ContextWindowPolicy rdf:type owl:Class ;
+                        rdfs:subClassOf odrl:Policy .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#CyberSecurityCSMSAgentRole
+agt:CyberSecurityCSMSAgentRole rdf:type owl:Class ;
+                               rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#DataGovernanceODRLAgentRole
+agt:DataGovernanceODRLAgentRole rdf:type owl:Class ;
+                                rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#EpistemicClaim
+agt:EpistemicClaim rdf:type owl:Class ;
+                   rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#EpistemicTier
+agt:EpistemicTier rdf:type owl:Class ;
+                  rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#FactoryExecutionAgentRole
+agt:FactoryExecutionAgentRole rdf:type owl:Class ;
+                              rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#FleetPhysicalAIAgentRole
+agt:FleetPhysicalAIAgentRole rdf:type owl:Class ;
+                             rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#HomologationUNR156AgentRole
+agt:HomologationUNR156AgentRole rdf:type owl:Class ;
+                                rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#HumanSupervisorRole
+agt:HumanSupervisorRole rdf:type owl:Class ;
+                        rdfs:subClassOf ctx:FunctionalAgentRole ;
+                        oc:dependence "+D" ;
+                        oc:identity "-I" ;
+                        oc:rigidity "~R" ;
+                        oc:unity "-U" .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#MCPToolInvocation
+agt:MCPToolInvocation rdf:type owl:Class ;
+                      rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#MCPToolSpecification
+agt:MCPToolSpecification rdf:type owl:Class ;
+                         rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#PromptCompilationEvent
+agt:PromptCompilationEvent rdf:type owl:Class ;
+                           rdfs:subClassOf bfo:BFO_0000015 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ReversibilityClass
+agt:ReversibilityClass rdf:type owl:Class ;
+                       rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#SecurityClassification
+agt:SecurityClassification rdf:type owl:Class ;
+                           rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#SupplierTraceabilityAgentRole
+agt:SupplierTraceabilityAgentRole rdf:type owl:Class ;
+                                  rdfs:subClassOf agt:AIAgentRole .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ToolFrameInvariant
+agt:ToolFrameInvariant rdf:type owl:Class ;
+                       rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ToolPostEffect
+agt:ToolPostEffect rdf:type owl:Class ;
+                   rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ToolPrecondition
+agt:ToolPrecondition rdf:type owl:Class ;
+                     rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://www.w3.org/ns/odrl/2/Duty
+odrl:Duty rdf:type owl:Class ;
+          rdfs:subClassOf odrl:Rule .
+
+
+###  http://www.w3.org/ns/odrl/2/Permission
+odrl:Permission rdf:type owl:Class ;
+                rdfs:subClassOf odrl:Rule .
+
+
+###  http://www.w3.org/ns/odrl/2/Policy
+odrl:Policy rdf:type owl:Class ;
+            rdfs:subClassOf bfo:BFO_0000031 .
+
+
+###  http://www.w3.org/ns/odrl/2/Prohibition
+odrl:Prohibition rdf:type owl:Class ;
+                 rdfs:subClassOf odrl:Rule .
+
+
+###  http://www.w3.org/ns/odrl/2/Rule
+odrl:Rule rdf:type owl:Class ;
+          rdfs:subClassOf bfo:BFO_0000031 .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Autonomous_Allow
+agt:Autonomous_Allow rdf:type owl:NamedIndividual ,
+                              agt:ActionGovernanceDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#CatenaX_BPN_Restricted
+agt:CatenaX_BPN_Restricted rdf:type owl:NamedIndividual ,
+                                    agt:SecurityClassification ;
+                           agt:dominatesClassification agt:OEM_Internal ;
+                           agt:classificationRank 3 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#CompensatableRollback
+agt:CompensatableRollback rdf:type owl:NamedIndividual ,
+                                   agt:ReversibilityClass .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Contested
+agt:Contested rdf:type owl:NamedIndividual ,
+                       agt:ArgumentationStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Critical_SafetyOrRegulatory
+agt:Critical_SafetyOrRegulatory rdf:type owl:NamedIndividual ,
+                                         agt:BlastRadiusLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Defeated
+agt:Defeated rdf:type owl:NamedIndividual ,
+                      agt:ArgumentationStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#DualAgent_Consensus
+agt:DualAgent_Consensus rdf:type owl:NamedIndividual ,
+                                 agt:ActionGovernanceDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Escalate_HITL
+agt:Escalate_HITL rdf:type owl:NamedIndividual ,
+                           agt:ActionGovernanceDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#ExportControlled
+agt:ExportControlled rdf:type owl:NamedIndividual ,
+                              agt:SecurityClassification ;
+                     agt:dominatesClassification agt:Tier3_TradeSecret ;
+                     agt:classificationRank 5 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Hard_Block
+agt:Hard_Block rdf:type owl:NamedIndividual ,
+                        agt:ActionGovernanceDecision .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#High_FleetOrLine
+agt:High_FleetOrLine rdf:type owl:NamedIndividual ,
+                              agt:BlastRadiusLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Irreversible
+agt:Irreversible rdf:type owl:NamedIndividual ,
+                          agt:ReversibilityClass .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Low_ReadOnly
+agt:Low_ReadOnly rdf:type owl:NamedIndividual ,
+                          agt:BlastRadiusLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Medium_SingleAsset
+agt:Medium_SingleAsset rdf:type owl:NamedIndividual ,
+                                agt:BlastRadiusLevel .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#OEM_Internal
+agt:OEM_Internal rdf:type owl:NamedIndividual ,
+                          agt:SecurityClassification ;
+                 agt:dominatesClassification agt:Public ;
+                 agt:classificationRank 2 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Public
+agt:Public rdf:type owl:NamedIndividual ,
+                    agt:SecurityClassification ;
+           agt:classificationRank 1 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#StrictlyReversible
+agt:StrictlyReversible rdf:type owl:NamedIndividual ,
+                                agt:ReversibilityClass .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier0_AdvisoryOnly
+agt:Tier0_AdvisoryOnly rdf:type owl:NamedIndividual ,
+                                agt:AutonomyTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier1_HumanOnTheLoop
+agt:Tier1_HumanOnTheLoop rdf:type owl:NamedIndividual ,
+                                  agt:AutonomyTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier2_DualAgentConsensus
+agt:Tier2_DualAgentConsensus rdf:type owl:NamedIndividual ,
+                                      agt:AutonomyTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier3_BoundedAutonomous
+agt:Tier3_BoundedAutonomous rdf:type owl:NamedIndividual ,
+                                     agt:AutonomyTier .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier3_TradeSecret
+agt:Tier3_TradeSecret rdf:type owl:NamedIndividual ,
+                               agt:SecurityClassification ;
+                      agt:dominatesClassification agt:CatenaX_BPN_Restricted ;
+                      agt:classificationRank 4 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier_HILVerified
+agt:Tier_HILVerified rdf:type owl:NamedIndividual ,
+                              agt:EpistemicTier ;
+                     agt:strictlyOutranksTier agt:Tier_SensorFused ;
+                     agt:epistemicRank 4 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier_LLMHypothesized
+agt:Tier_LLMHypothesized rdf:type owl:NamedIndividual ,
+                                  agt:EpistemicTier ;
+                         agt:epistemicRank 1 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier_SelfDeclared
+agt:Tier_SelfDeclared rdf:type owl:NamedIndividual ,
+                               agt:EpistemicTier ;
+                      agt:strictlyOutranksTier agt:Tier_LLMHypothesized ;
+                      agt:epistemicRank 2 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier_SensorFused
+agt:Tier_SensorFused rdf:type owl:NamedIndividual ,
+                              agt:EpistemicTier ;
+                     agt:strictlyOutranksTier agt:Tier_SelfDeclared ;
+                     agt:epistemicRank 3 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Tier_ThirdPartyAudited
+agt:Tier_ThirdPartyAudited rdf:type owl:NamedIndividual ,
+                                    agt:EpistemicTier ;
+                           agt:strictlyOutranksTier agt:Tier_HILVerified ;
+                           agt:epistemicRank 5 .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Undecided
+agt:Undecided rdf:type owl:NamedIndividual ,
+                       agt:ArgumentationStatus .
+
+
+###  http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#Warranted
+agt:Warranted rdf:type owl:NamedIndividual ,
+                       agt:ArgumentationStatus .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( agt:A2AHandoffEvent
+                agt:MCPToolInvocation
+                agt:PromptCompilationEvent
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( agt:A2AHandoffProtocol
+                agt:AgentCapability
+                agt:EpistemicClaim
+                agt:MCPToolSpecification
+                agt:ToolFrameInvariant
+                agt:ToolPostEffect
+                agt:ToolPrecondition
+                odrl:Policy
+                odrl:Rule
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( agt:ActionGovernanceDecision
+                agt:ArgumentationStatus
+                agt:AutonomyTier
+                agt:BlastRadiusLevel
+                agt:EpistemicTier
+                agt:ReversibilityClass
+                agt:SecurityClassification
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( odrl:Duty
+                odrl:Permission
+                odrl:Prohibition
+              )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:Autonomous_Allow
+                        agt:DualAgent_Consensus
+                        agt:Escalate_HITL
+                        agt:Hard_Block
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:CatenaX_BPN_Restricted
+                        agt:ExportControlled
+                        agt:OEM_Internal
+                        agt:Public
+                        agt:Tier3_TradeSecret
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:CompensatableRollback
+                        agt:Irreversible
+                        agt:StrictlyReversible
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:Contested
+                        agt:Defeated
+                        agt:Undecided
+                        agt:Warranted
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:Critical_SafetyOrRegulatory
+                        agt:High_FleetOrLine
+                        agt:Low_ReadOnly
+                        agt:Medium_SingleAsset
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:Tier0_AdvisoryOnly
+                        agt:Tier1_HumanOnTheLoop
+                        agt:Tier2_DualAgentConsensus
+                        agt:Tier3_BoundedAutonomous
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( agt:Tier_HILVerified
+                        agt:Tier_LLMHypothesized
+                        agt:Tier_SelfDeclared
+                        agt:Tier_SensorFused
+                        agt:Tier_ThirdPartyAudited
+                      )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

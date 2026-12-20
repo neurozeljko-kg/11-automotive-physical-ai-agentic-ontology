@@ -1,0 +1,31 @@
+PREFIX owl:     <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX oc:      <http://neurozeljko.org/ontologies/ontoclean#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?check ?entity ?detail ?status
+WHERE {
+    {
+        SELECT ("ONTOCLEAN_ANTI_RIGID_PARENT" AS ?check)
+               (?sub AS ?entity)
+               (STR(?sup) AS ?detail)
+               ("VIOLATION" AS ?status)
+        WHERE {
+            ?sub rdfs:subClassOf ?sup ;
+                 oc:rigidity "+R" .
+            ?sup oc:rigidity "~R" .
+        }
+    }
+    UNION
+    {
+        SELECT ("DEPRECATED_TERM" AS ?check)
+               (?term AS ?entity)
+               (COALESCE(STR(?replacement), "MISSING_REPLACEMENT") AS ?detail)
+               (IF(BOUND(?replacement), "OK", "VIOLATION") AS ?status)
+        WHERE {
+            ?term owl:deprecated true .
+            OPTIONAL { ?term dcterms:isReplacedBy ?replacement . }
+        }
+    }
+}
+ORDER BY ?check ?status ?entity

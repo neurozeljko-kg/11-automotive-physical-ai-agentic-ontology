@@ -1,0 +1,126 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#> .
+@prefix ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ctx:SemanticContextSliceShape
+    a sh:NodeShape ;
+    sh:targetClass ctx:SemanticContextSlice ;
+    sh:property [
+        sh:path ctx:contextHash ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^sha256:[a-f0-9]{64}$" ;
+        sh:message "contextHash must be a sha256 digest." ;
+    ] ;
+    sh:property [
+        sh:path agt:maxTokenBudget ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] .
+
+agt:ContextWindowPolicyShape
+    a sh:NodeShape ;
+    sh:targetClass agt:ContextWindowPolicy ;
+    sh:property [
+        sh:path agt:policyEffectiveDate ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+    ] ;
+    sh:property [
+        sh:path agt:governsContextSlice ;
+        sh:minCount 1 ;
+        sh:class ctx:SemanticContextSlice ;
+    ] .
+
+agt:PromptCompilationEventShape
+    a sh:NodeShape ;
+    sh:targetClass agt:PromptCompilationEvent ;
+    sh:property [
+        sh:path agt:compiledForAgent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:AIAgent ;
+    ] ;
+    sh:property [
+        sh:path agt:compiledContextSlice ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ctx:SemanticContextSlice ;
+    ] ;
+    sh:property [
+        sh:path agt:enforcesPolicy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class agt:ContextWindowPolicy ;
+    ] ;
+    sh:property [
+        sh:path agt:contextWindowCleared ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "ODRL prohibition violation: forbidden asset leaked into cleared context slice ({$value})." ;
+        sh:select """
+            PREFIX agt:  <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            PREFIX ctx:  <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+            SELECT $this (?asset AS ?value)
+            WHERE {
+                $this agt:contextWindowCleared true ;
+                      agt:compiledForAgent ?agent ;
+                      agt:compiledContextSlice ?slice ;
+                      agt:enforcesPolicy ?policy .
+                ?agent ctx:hasRole ?role .
+                ?slice ctx:includesEntityInSlice ?asset .
+                ?policy odrl:prohibition ?prohib .
+                ?prohib odrl:target ?asset .
+                FILTER (
+                    EXISTS { ?prohib odrl:assignee ?agent . } ||
+                    EXISTS { ?prohib agt:appliesToAgentRole ?role . }
+                )
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Classification breach: entity exceeds role clearance in cleared context slice ({$value})." ;
+        sh:select """
+            PREFIX agt: <http://neurozeljko.org/ontologies/automotive-ai/agentic-llm-mcp-control#>
+            PREFIX ctx: <http://neurozeljko.org/ontologies/automotive-ai/upper-bfo-iof-context#>
+            SELECT $this (?asset AS ?value)
+            WHERE {
+                $this agt:contextWindowCleared true ;
+                      agt:compiledForAgent ?agent ;
+                      agt:compiledContextSlice ?slice .
+                ?agent ctx:hasRole ?role .
+                ?role agt:maxClearedClassification ?maxCls .
+                ?slice ctx:includesEntityInSlice ?asset .
+                ?asset agt:baseClassification ?assetCls .
+                BIND (
+                    IF(?assetCls = agt:Public, 0,
+                    IF(?assetCls = agt:OEM_Internal, 1,
+                    IF(?assetCls = agt:CatenaX_BPN_Restricted, 2,
+                    IF(?assetCls = agt:Tier3_TradeSecret, 3,
+                    IF(?assetCls = agt:ExportControlled, 4, 99))))) AS ?assetRank
+                )
+                BIND (
+                    IF(?maxCls = agt:Public, 0,
+                    IF(?maxCls = agt:OEM_Internal, 1,
+                    IF(?maxCls = agt:CatenaX_BPN_Restricted, 2,
+                    IF(?maxCls = agt:Tier3_TradeSecret, 3,
+                    IF(?maxCls = agt:ExportControlled, 4, -1))))) AS ?maxRank
+                )
+                FILTER (?assetRank > ?maxRank)
+            }
+        """ ;
+    ] .
